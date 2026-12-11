@@ -90,6 +90,7 @@ details.txt p{margin:6px 0 0;white-space:pre-line;font-size:16px}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .ph div b{display:block}.ph div span{color:var(--mute);font-size:15px}
 .ph button{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--green);background:var(--bg);color:var(--green)}
+.vrow{display:flex;align-items:center;gap:10px;margin:6px 0}.vrow span{width:80px;font-weight:600;font-size:15px}.vrow select{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:16px;padding:0 8px}
 .note{font-size:13px;color:var(--mute);margin:20px 0 0}
 </style>
 <style>
@@ -407,6 +408,8 @@ const INFO=`
 <div class="box" id="checks"></div>
 <h2>Emergències</h2>
 <div class="box"><p><b>112</b>: emergències (policia, ambulància, bombers).</p></div>
+<h2>Veu d'en Turi</h2>
+<div class="box" id="vbox"></div>
 <h2>Frases útils</h2>
 <div class="box" id="phrases"></div>
 </div>`;
@@ -702,7 +705,7 @@ function render(){
   if(cur==="jocs"){$("view").innerHTML=gamesHTML();return}
   if(cur==="info"){$("view").innerHTML=INFO;
     $("checks").innerHTML=CHECKS.map((c,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}" ${st.chk[i]?"checked":""}><span>${esc(c)}</span></label>`).join("");
-    $("phrases").innerHTML=PHR.map((p,i)=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])} · «${esc(p[2])}»</span></div><button data-ph="${i}" aria-label="Escolta ${esc(p[0])}">▶</button></div>`).join("");conv("eur");return}
+    $("phrases").innerHTML=PHR.map((p,i)=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])} · «${esc(p[2])}»</span></div><button data-ph="${i}" aria-label="Escolta ${esc(p[0])}">▶</button></div>`).join("");voiceUI();conv("eur");return}
   const d=DAYS.find(x=>x.id===dsel);
   $("view").innerHTML=`<div class="dsub" role="group" aria-label="Dia">${DAYS.map(x=>`<button data-dsel="${x.id}" aria-pressed="${x.id===dsel}">${esc(x.tab)}${x.date===today?`<span class="td">AVUI</span>`:""}<small>${x.id==="dv"?"Arribada":x.id==="ds"?"Dia complet":"Tornada"}</small></button>`).join("")}</div><ol class="day">`+d.items.map(s=>`${s.leg?`<li class="leg">${s.leg}${s.map?` <div class="acts"><a class="btn map" target="_blank" rel="noopener" href="${gm(...s.map)}">🗺 Com arribar-hi</a></div>`:""}</li>`:""}
    <li class="it ${s.c}${st.done[s.id]?" done":""}" id="s-${s.id}"><div class="t">${esc(s.t)}</div><div>
@@ -719,6 +722,20 @@ function stopAll(){try{tts&&tts.stop()}catch(e){}if(native())speechSynthesis.can
 function sub(t){const s=$("pn").querySelector("small");if(s)s.textContent=t}
 function pop(on,name,text){const p=$("pop");if(!on){p.classList.remove("on","paused");return}
   $("bub").innerHTML="<b>En Turi · "+esc(name)+"</b>"+esc(text);$("bub").scrollTop=0;p.classList.remove("enter");void p.offsetWidth;p.classList.add("on","enter");p.classList.remove("paused")}
+
+function voicesReady(){return new Promise(r=>{if(!("speechSynthesis" in window))return r();if(speechSynthesis.getVoices().length)return r();const t=setTimeout(r,1200);speechSynthesis.addEventListener("voiceschanged",()=>{clearTimeout(t);r()},{once:true})})}
+function vScore(v){let s=0;const n=(v.name+" "+(v.voiceURI||"")).toLowerCase();if(/natural|neural|premium|enhanced|wavenet|online/.test(n))s+=30;if(/google/.test(n))s+=15;if(/siri/.test(n))s+=12;if(v.localService===false)s+=5;if(/compact|espeak/.test(n))s-=20;return s}
+function pickVoice(want){const vs=speechSynthesis.getVoices();if(want!=="hu"&&st.voice){const f=vs.find(v=>v.voiceURI===st.voice||v.name===st.voice);if(f)return f}
+  const by=p=>vs.filter(v=>v.lang.toLowerCase().replace("_","-").startsWith(p)).sort((a,b)=>vScore(b)-vScore(a))[0];
+  return want==="hu"?(by("hu")||null):(by("ca")||by("es-es")||by("es")||null)}
+function chunks(t){const out=[];String(t).split(/\n+/).forEach(par=>{let cur="";(par.match(/[^.!?…]+[.!?…»"]*\s*/g)||[par]).forEach(s=>{if((cur+s).length>220&&cur){out.push(cur.trim());cur=""}cur+=s});if(cur.trim())out.push(cur.trim())});return out.length?out:[String(t)]}
+function voiceUI(){const box=$("vbox");if(!box)return;if(!("speechSynthesis" in window)){box.innerHTML="<p>Aquest mòbil no pot llegir en veu alta.</p>";return}
+  voicesReady().then(()=>{const vs=speechSynthesis.getVoices().filter(v=>/^(ca|es)/i.test(v.lang)).sort((a,b)=>(/^ca/i.test(b.lang)-/^ca/i.test(a.lang))||vScore(b)-vScore(a));const cur=pickVoice("ca");
+    box.innerHTML=(tts?`<p class="sub">A la guia de Claude, en Turi parla amb la veu de Claude. Aquesta veu és la del mòbil, per quan no hi ha Claude.</p>`:"")+
+    `<label class="vrow"><span>Veu</span><select id="vsel">${vs.length?vs.map(v=>`<option value="${esc(v.voiceURI||v.name)}" ${cur&&(cur.voiceURI||cur.name)===(v.voiceURI||v.name)?"selected":""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join(""):"<option>Veu per defecte</option>"}</select></label>
+    <label class="vrow"><span>Velocitat</span><select id="vrate">${[["0.9","Tranquil·la"],["1","Normal"],["1.1","Àgil"],["1.2","Ràpida"]].map(([x,l])=>`<option value="${x}" ${String(+st.vrate||1)===String(+x)?"selected":""}>${l}</option>`).join("")}</select></label>
+    <div class="acts"><button class="btn play" data-vtest="1">▶ Prova la veu</button></div>
+    ${vs.some(v=>/^ca/i.test(v.lang))?"":`<p class="sub">El mòbil no té cap veu en català: llegirà amb una veu en castellà. Per afegir-ne una: Android → Configuració → Accessibilitat → Text a veu → Motor de Google → Instal·la dades de veu → Català. iPhone → Configuració → Accessibilitat → Contingut llegit → Veus → Català.</p>`}`})}
 async function speak(text,name,lang,noBird){
   stopAll();pop(!noBird,name,text);const me={};playing=me;$("player").classList.add("on");$("pn").innerHTML=esc(name)+"<small>Reproduint</small>";$("pp").textContent="❚❚";paused=false;
   const fin=()=>{if(playing===me){playing=null;sub("Acabat");setTimeout(()=>{if(!playing)pop(false)},2500)}};
@@ -728,9 +745,12 @@ async function speak(text,name,lang,noBird){
       try{await tts.speak(text);fin();return}catch(e2){if(playing!==me)return}}
   }
   if(native()){
-    const u=new SpeechSynthesisUtterance(text);const vs=speechSynthesis.getVoices();const want=lang||"ca";
-    u.voice=vs.find(v=>v.lang.toLowerCase().startsWith(want))||vs.find(v=>/^ca|^es/i.test(v.lang))||null;u.lang=u.voice?u.voice.lang:(want==="hu"?"hu-HU":"ca-ES");
-    u.onend=fin;speechSynthesis.speak(u);return;
+    const want=lang||"ca";await voicesReady();const v=pickVoice(want);
+    const parts=chunks(text);let k=0;
+    const next=()=>{if(playing!==me)return;if(k>=parts.length){fin();return}
+      const u=new SpeechSynthesisUtterance(parts[k++]);if(v){u.voice=v;u.lang=v.lang}else u.lang=want==="hu"?"hu-HU":"ca-ES";
+      u.rate=want==="hu"?0.85:(+st.vrate||1);u.pitch=want==="hu"?1:1.05;u.onend=next;u.onerror=()=>{if(playing===me)next()};speechSynthesis.speak(u)};
+    next();return;
   }
   sub("Aquest mòbil no pot llegir en veu alta");
 }
@@ -740,6 +760,7 @@ document.addEventListener("click",e=>{
   if(b.id==="fab"){$("chat").classList.add("on");$("sugg").innerHTML=SUGG.map(s=>`<button class="chip" data-chq="${esc(s)}">${esc(s)}</button>`).join("");chatRender();setTimeout(()=>$("cq").focus(),80);return}
   if(b.dataset.chclose){$("chat").classList.remove("on");return}
   if(b.dataset.chq){chatAsk(b.dataset.chq);return}
+  if(b.dataset.vtest){const was=tts;tts=null;speak("Hola! Sóc en Turi, el vostre guia a Budapest. Així sona la meva veu.","Prova de veu");tts=was;return}
   if(b.dataset.chsay){speak(chatLog[+b.dataset.chsay].content,"En Turi",undefined,true);return}
   if(b.id==="camBtn"){trReset();trOpen();return}
   if(b.dataset.trmode){$("trtextbox").hidden=false;$("trimg").innerHTML="";$("trout").hidden=true;$("tracts").hidden=true;$("trst").textContent="";setTimeout(()=>$("trtxt").focus(),50);return}
@@ -774,6 +795,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{if(e.target.id==="atstop"&&e.target.value){const[x,y]=e.target.value.split(",").map(Number);placeMe(x,y,true);$("mcard").classList.remove("on")}});
 document.addEventListener("paste",e=>{if(e.target.id==="llin")setTimeout(()=>fromLL(e.target.value),0)});
+document.addEventListener("change",e=>{if(e.target.id==="vsel"){st.voice=e.target.value;save()}if(e.target.id==="vrate"){st.vrate=e.target.value;save()}});
 document.addEventListener("input",e=>{if(e.target.id==="ceur")conv("eur");if(e.target.id==="chuf")conv("huf")});
 document.addEventListener("change",e=>{const rp=e.target.closest("[data-rep]");if(rp){st.rep=st.rep||{};st.rep[rp.dataset.rep]=rp.checked;save();const y=window.scrollY;render();window.scrollTo(0,y);return}
 const c=e.target.closest("[data-chk]");if(c){st.chk[c.dataset.chk]=c.checked;save()}});
