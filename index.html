@@ -134,6 +134,7 @@ div.opt{display:block}
 .game{min-height:150px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
 .game span{font-size:32px}.game b{font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.15}.game small{color:var(--mute);font-size:13px}.game em{font-style:normal;color:var(--green);font-weight:700;font-size:13px;margin-top:auto}
 .gq{background:var(--card);border-radius:16px;padding:16px;margin-top:10px}.gq small{color:var(--mute)}.gq h3{font-size:22px;margin:6px 0 12px}
+.dlist{margin:8px 0 4px;padding-left:22px;text-align:left}.dl{margin:0 0 10px;line-height:1.35}.dl small{display:block;color:var(--mute)}.dphrase{font-size:17px;margin:10px 4px}.turnname.p0{color:#c8102e!important}.turnname.p1{color:var(--blue)!important}
 .gq.done{text-align:center}.gq.done h3{font-size:40px;color:var(--red)}
 .opts{display:grid;gap:8px;margin-top:8px}
 .opt{min-height:52px;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:16px}
@@ -764,29 +765,117 @@ const QUIZ=[
 ["Quin any va obrir el Mercat Central?",["1867","1897","1913","1956"],1,"Va obrir el 1897, amb retard per culpa d'un incendi.","ds1"],
 ["De què és la teulada de colors del Mercat Central?",["Vidre de Murano","Ceràmica Zsolnay","Pissarra pintada","Coure"],1,"Ceràmica Zsolnay, de la ciutat de Pécs.","ds1"],
 ["Què té d'especial el Gömböc?",["Brilla a les fosques","Sempre torna a quedar dret tot sol","Flota a l'aigua","No pesa res"],1,"La posis com la posis, sempre torna a quedar dreta.","ds1"],
+["Com es diu en hongarès el Mercat Central?",["Nagy Vásárcsarnok","Belvárosi Piac","Vörösmarty tér","Váci utca"],0,"Nagy Vásárcsarnok: «gran mercat cobert».","ds1"],
+["Quin plat fregit amb nata agra i formatge es menja al pis de dalt del mercat?",["Lángos","Strudel","Pogácsa","Kürtőskalács"],0,"El lángos: massa fregida amb nata agra, all i formatge.","ds1"],
+["Quin pont verd hi ha al costat del Mercat Central?",["Pont de la Llibertat","Pont de les Cadenes","Pont Elisabet","Pont Margarida"],0,"El Pont de la Llibertat, amb turuls dalt dels pilars.","ds1"],
+["Quin rebló va clavar Francesc Josep al Pont de la Llibertat?",["L'últim, de plata","El primer, d'or","Cap, va tallar una cinta","Un de fusta"],0,"L'últim rebló, de plata, el 1896.","ds1"],
 ["Quin va ser el primer pont permanent entre Buda i Pest?",["Pont de la Llibertat","Pont Elisabet","Pont de les Cadenes","Pont Margarida"],2,"El Pont de les Cadenes, acabat el 1849.","ds2"],
 ["Tenen llengua els lleons del Pont de les Cadenes?",["No, l'escultor la va oblidar","Sí, però no es veu des de baix","Només un dels quatre","Se la van robar"],1,"En tenen, però no es veu des de baix. I l'escultor no es va tirar al riu.","ds2"],
+["Qui va impulsar el Pont de les Cadenes?",["István Széchenyi","Lajos Kossuth","Francesc Josep","Ferenc Liszt"],0,"El comte Széchenyi, «el més gran dels hongaresos».","ds2"],
+["Per què va voler Széchenyi un pont?",["No va poder creuar el riu per anar a l'enterrament del seu pare","Per lluir-se davant Viena","Per una aposta","Per portar vi a Buda"],0,"El riu glaçat el va deixar a l'altra banda el 1820.","ds2"],
+["De quin país era el dissenyador del Pont de les Cadenes?",["Anglaterra","França","Àustria","Itàlia"],0,"William Tierney Clark, anglès. Les obres les va dirigir l'escocès Adam Clark.","ds2"],
+["Qui pagava peatge al Pont de les Cadenes?",["Tothom, fins i tot els nobles","Només els pagesos","Només els estrangers","Ningú"],0,"Tothom, cosa insòlita en aquella època.","ds2"],
+["Des de quin any puja el funicular al Castell?",["1870","1896","1920","1986"],0,"Des del 1870. El van reconstruir el 1986.","ds3"],
+["Qui dona nom a la plaça de sota el funicular, Clark Ádám tér?",["L'enginyer escocès del pont","Un rei d'Hongria","Un poeta","Un futbolista"],0,"Adam Clark es va enamorar de Budapest i s'hi va quedar.","ds3"],
 ["Quantes torres té el Bastió dels Pescadors?",["Tres","Cinc","Set","Dotze"],2,"Set, una per cada tribu magiar.","ds4"],
 ["Quin animal porta un anell al bec a l'emblema de Maties Corví?",["Un corb","Una àguila","Un colom","Un turul"],0,"Un corb: el nom Corví ve de «corvus».","ds4"],
+["Qui va dissenyar el Bastió dels Pescadors?",["Frigyes Schulek","Miklós Ybl","Imre Steindl","Ödön Lechner"],0,"Frigyes Schulek, entre 1895 i 1902.","ds4"],
+["Qui van ser coronats a l'església de Maties el 1867?",["Francesc Josep i Sissí","Maties Corví i Beatriu","Sant Esteve i Gisela","Maria Teresa"],0,"Francesc Josep i Elisabet, la Sissí.","ds4"],
+["D'on ve el nom del Bastió dels Pescadors?",["Del gremi de pescadors que defensava aquell tram de muralla","D'un mercat de peix","D'un pescador que va salvar el rei","D'un restaurant"],0,"El gremi vivia a sota i defensava la muralla.","ds4"],
+["A Hongria, el «gulyás» és…",["Un estofat espès","Una sopa","Unes postres","Un vi calent"],1,"És una sopa. L'estofat espès es diu pörkölt.","ds5"],
+["Com es diu l'estofat espès amb paprika?",["Pörkölt","Gulyás","Lecsó","Lángos"],0,"Pörkölt. Si porta nata agra, paprikás.","ds5"],
+["Què és el «paprikás»?",["Un estofat amb paprika i nata agra","Un pebrot farcit","Una sopa freda","Un licor"],0,"El clàssic és el csirkepaprikás, de pollastre.","ds5"],
 ["Quants metres fa la cúpula de la Basílica?",["66","96","120","150"],1,"96, com el Parlament, per l'any 896.","ds6"],
 ["Quina relíquia es guarda a la Basílica de Sant Esteve?",["La corona del rei","La mà dreta del rei sant Esteve","L'espasa d'Árpád","Una ploma del turul"],1,"La Santa Dreta, la mà dreta momificada del rei.","ds6"],
-["A Hongria, el «gulyás» és…",["Un estofat espès","Una sopa","Unes postres","Un vi calent"],1,"És una sopa. L'estofat espès es diu pörkölt.","ds5"],
+["Quants arquitectes van fer la Basílica?",["Un","Dos","Tres","Cinc"],2,"Hild, Ybl i Kauser.","ds6"],
+["Quants anys van trigar a fer la Basílica?",["12","54","100","8"],1,"54 anys, del 1851 al 1905.","ds6"],
+["Què va passar el 22 de gener de 1868 a la Basílica?",["Es va ensorrar la cúpula","Hi van coronar Sissí","Es va cremar l'orgue","Hi va tocar Liszt"],0,"Ybl ja havia avisat que no aguantaria.","ds6"],
+["On va estar la Santa Dreta durant l'ocupació otomana?",["A Ragusa, l'actual Dubrovnik","A Viena","A Roma","A Istanbul"],0,"Guardada per frares dominics fins al 1771.","ds6"],
+["Quin dia treuen la Santa Dreta en processó?",["El 20 d'agost","El 15 de març","El 25 de desembre","L'1 de maig"],0,"El 20 d'agost, festa de sant Esteve.","ds6"],
+["Quin bombó va inventar Émile Gerbeaud?",["Una cirera amb conyac coberta de xocolata","Un bombó de paprika","Una trufa de rom","Un bombó de pruna"],0,"El «konyakos meggy».","ds7"],
+["Com es diu el vi calent hongarès?",["Forralt bor","Pálinka","Unicum","Tokaji"],0,"Forralt bor: literalment «vi bullit».","ds7"],
+["Quina línia de metro comença sota Vörösmarty tér?",["M1","M2","M3","M4"],0,"L'M1, la més antiga de l'Europa continental.","ds7"],
+["Quin nom va posar el règim comunista al cafè Gerbeaud?",["Vörösmarty","Lenin","Danubi","Budapest"],0,"Es va dir «Vörösmarty» durant anys.","ds7"],
+["Cada quan hi ha espectacle de llum a la façana de la Basílica?",["Cada mitja hora","Cada 5 minuts","Només a mitjanit","Un cop al dia"],0,"Cada mitja hora, de 17:30 a 22:00.","dsx1"],
+["Quantes sales té el Parlament?",["191","691","1.000","96"],1,"691 sales.","ds8"],
+["Qui va retornar la Santa Corona a Hongria el 1978?",["Jimmy Carter","Ronald Reagan","Richard Nixon","Bill Clinton"],0,"Carter, des de Fort Knox.","ds8"],
+["Quina estàtua es veu dalt del turó de Gellért?",["L'estàtua de la Llibertat","Un turul gegant","Sant Esteve a cavall","Liszt"],0,"La dona amb la palma, des del 1947.","ds8"],
+["Què li va passar a Steindl, l'arquitecte del Parlament?",["Es va quedar cec i va morir abans d'acabar-lo","El van empresonar","Va marxar a Londres","Se'l va menjar un turul"],0,"Va morir el 1902, sense veure'l acabat.","ds8"],
+["Què era abans l'edifici del Kőleves?",["Una carnisseria kosher","Una sinagoga","Un cinema","Una estació"],0,"Un antic escorxador i carnisseria kosher.","ds9"],
+["Què és el sólet?",["L'estofat de mongetes del sàbat jueu","Un pastís de formatge","Una sopa freda","Un pa trenat"],0,"Es cuina a foc lent durant hores.","ds9"],
+["Quina és la sinagoga més gran d'Europa?",["La del carrer Dohány","La de Rumbach","La de Kazinczy","La de Praga"],0,"La Gran Sinagoga del carrer Dohány.","ds9"],
 ["Per què molts hongaresos no xoquen els gots de cervesa?",["Porta mala sort a l'amor","Pels austríacs que van brindar per l'execució de 1849","Perquè es trenquen","Per una llei de 1990"],1,"Pels tretze generals executats a Arad el 1849.","ds10"],
 ["Què era abans l'edifici del Szimpla Kert?",["Una fàbrica d'estufes","Una estació de tren","Una escola","Una sinagoga"],0,"Una antiga fàbrica d'estufes.","ds10"],
+["Com es diuen en hongarès els bars en ruïnes?",["Romkocsma","Kávéház","Étkezde","Borozó"],0,"Romkocsma: «taverna en ruïnes».","ds10"],
 ["A quina profunditat va trobar aigua calenta Zsigmondy?",["70 metres","350 metres","970 metres","3 quilòmetres"],2,"970 metres, a 74 graus.","dg2"],
 ["A què juguen els banyistes més famosos del Széchenyi?",["Cartes","Escacs","Dòmino","Bingo"],1,"Escacs, amb l'aigua fins al pit.","dg2"],
+["Quin any va obrir el Széchenyi?",["1813","1896","1913","1956"],2,"El 1913.","dg2"],
+["Quantes fonts termals té Budapest, aproximadament?",["5","25","Més de 100","Més de 1.000"],2,"Més d'un centenar.","dg2"],
+["Quantes estàtues de cabdills magiars a cavall hi ha a la Plaça dels Herois?",["Tres","Set","Nou","Dotze"],1,"Set, les set tribus, amb Árpád al davant.","dg3"],
+["Qui és dalt de la columna de la Plaça dels Herois?",["L'arcàngel Gabriel","Sant Esteve","Un turul","Árpád"],0,"Gabriel, amb la corona i la creu.","dg3"],
 ["De què estava fet primer el castell de Vajdahunyad?",["Pedra","Gel","Fusta i cartró","Maó vermell"],2,"Era un decorat de 1896 que van refer en pedra.","dg4"],
+["Per a quina celebració es va fer el castell de Vajdahunyad?",["El mil·lenari de 1896","Una boda reial","Uns Jocs Olímpics","La fi d'una guerra"],0,"Els mil anys de l'arribada dels magiars.","dg4"],
+["Què diuen que dona sort a l'estàtua de l'Anònim, al costat del castell?",["Tocar-li la ploma","Fer-li un petó","Tirar-li una moneda","Seure-li a la falda"],0,"Diuen que inspira els escriptors.","dg4"],
 ["Què té de especial la línia M1 del metro?",["És la més llarga d'Europa","És el primer metro elèctric de l'Europa continental","No té conductor","Va per sota del Danubi"],1,"Inaugurada el 1896.","dg6"],
 ["Quina condició va posar Francesc Josep a l'Òpera?",["Que tingués 1.000 seients","Que no fos més gran que la de Viena","Que s'hi cantés en alemany","Que fos blanca"],1,"La van fer més petita, però plena d'or.","dg6"],
+["Qui va construir l'Òpera de Budapest?",["Miklós Ybl","Imre Steindl","Frigyes Schulek","Ödön Lechner"],0,"Miklós Ybl, el mateix de la Basílica.","dg6"],
+["Quina avinguda va de l'Òpera a la Plaça dels Herois?",["Andrássy út","Váci utca","Rákóczi út","Üllői út"],0,"Andrássy út, patrimoni de la UNESCO.","dg6"],
+["Què recorden les sabates de ferro vora el Danubi?",["Els jueus afusellats a la vora del riu el 1944–45","Un naufragi","Els pescadors del riu","Una marató"],0,"Els obligaven a descalçar-se abans de disparar-los.","dg7"],
+["Quin tramvia ressegueix el Danubi per la banda de Pest?",["El 2","El 4","El 6","El 47"],0,"El 2, un dels trajectes més bonics d'Europa.","dg8"],
 ["Qui va patentar el bolígraf?",["Ernő Rubik","László Bíró","Ferenc Liszt","Imre Steindl"],1,"László Bíró, el 1938.","dv1"],
 ["El nom Álmos, fill d'Emese, vol dir…",["Àguila","Somni","Riu","Rei"],1,"Ve d'«álom», somni: la mare va somiar el turul.","dv2"],
-["Com es diu l'aeroport de Budapest?",["Ferenc Puskás","Liszt Ferenc","Sant Esteve","Árpád"],1,"Liszt Ferenc, des del 2011.","dv2"]];
+["Com es diu l'aeroport de Budapest?",["Ferenc Puskás","Liszt Ferenc","Sant Esteve","Árpád"],1,"Liszt Ferenc, des del 2011.","dv2"],
+["Quin ocell mitològic és en Turi?",["Un turul","Un fènix","Un grifó","Un corb"],0,"El turul, l'ocell sagrat dels magiars.","dv2"],
+["Com es diu el carrer on teniu l'allotjament?",["Váci utca","Andrássy út","Király utca","Fő utca"],0,"Váci utca, el carrer comercial de Pest.","dv3"]];
 const PRE=[
 ["Com es diu la moneda d'Hongria?",["Corona","Fòrint","Pengő","Zloty"],1,"El fòrint (HUF). 1 € són uns 362 Ft.","pre"],
-["Quines dues ciutats es van unir el 1873 per formar Budapest?",["Buda i Pest (i Óbuda)","Bude i Apest","Pest i Szeged","Buda i Debrecen"],0,"Buda, Pest i Óbuda es van unir el 1873.","pre"],
+["Quines ciutats es van unir el 1873 per formar Budapest?",["Buda, Pest i Óbuda","Buda i Szeged","Pest i Debrecen","Buda i Eger"],0,"Buda, Pest i Óbuda.","pre"],
 ["Quin riu travessa Budapest?",["El Rin","El Danubi","L'Elba","El Tisza"],1,"El Danubi, que separa Buda de Pest.","pre"],
 ["De quina família és la llengua hongaresa?",["Eslava","Romànica","Uràlica, com el finès","Germànica"],2,"És parenta llunyana del finès i l'estonià.","pre"],
-["Com es diu «gràcies» en hongarès?",["Szia","Köszönöm","Kérem","Igen"],1,"Köszönöm. Es pronuncia més o menys «keu-seu-neum».","pre"]];
+["Com es diu «gràcies» en hongarès?",["Szia","Köszönöm","Kérem","Igen"],1,"Köszönöm. Sona més o menys «keu-seu-neum».","pre"],
+["Com es diu Hongria en hongarès?",["Magyarország","Hungária","Ungarn","Madžarska"],0,"Magyarország: «el país dels magiars».","pre"],
+["Quants habitants té Budapest, aproximadament?",["500.000","1,7 milions","4 milions","10 milions"],1,"Uns 1,7 milions.","pre"],
+["Quin és el llac més gran d'Europa central?",["Balaton","Bled","Constança","Garda"],0,"El Balaton, «el mar dels hongaresos».","pre"],
+["Quin licor d'herbes hongarès té una ampolla rodona amb una creu?",["Unicum","Pálinka","Jägermeister","Becherovka"],0,"L'Unicum, amb més de 40 herbes.","pre"],
+["De què es fa la pálinka?",["Fruita","Patata","Arròs","Blat de moro"],0,"Aiguardent de fruita: pruna, albercoc, pera…","pre"],
+["Quin vi dolç hongarès és «el vi dels reis, el rei dels vins»?",["Tokaji","Bikavér","Porto","Sauternes"],0,"El Tokaji aszú, segons Lluís XIV.","pre"],
+["Què vol dir «Bikavér», el vi negre d'Eger?",["Sang de bou","Vi del rei","Raïm negre","Foc del drac"],0,"Sang de bou. La llegenda diu que donava força als defensors d'Eger.","pre"],
+["Quin pastís de Budapest té una capa de caramel a sobre?",["Dobos torta","Sacher","Linzer","Selva Negra"],0,"El va inventar József Dobos el 1885.","pre"],
+["Què és el kürtőskalács?",["Un pastís en forma de xemeneia, cuit enrotllat en un pal","Una sopa","Un vi","Una salsitxa"],0,"Massa dolça caramel·litzada a la brasa.","pre"],
+["Quin futbolista dona nom a l'estadi nacional d'Hongria?",["Ferenc Puskás","Zoltán Gera","Flórián Albert","Sándor Kocsis"],0,"Puskás, també llegenda del Reial Madrid.","pre"],
+["Quin compositor hongarès va escriure les Rapsòdies hongareses?",["Liszt","Bartók","Kodály","Brahms"],0,"Ferenc Liszt. Brahms va fer les Danses hongareses.","pre"],
+["Quin científic de Budapest va idear l'arquitectura dels ordinadors moderns?",["John von Neumann","Alan Turing","Nikola Tesla","Thomas Edison"],0,"Neumann János, nascut a Budapest el 1903.","pre"],
+["Qui va aïllar la vitamina C i va guanyar el Nobel el 1937?",["Albert Szent-Györgyi","Marie Curie","Louis Pasteur","Alexander Fleming"],0,"Va treballar amb paprika de Szeged!","pre"],
+["Quin il·lusionista famós va néixer a Budapest?",["Harry Houdini","David Copperfield","Juan Tamariz","Penn Jillette"],0,"Houdini va néixer a Budapest el 1874.","pre"],
+["Quina actriu nascuda a Budapest es va casar nou vegades?",["Zsa Zsa Gabor","Marilyn Monroe","Elizabeth Taylor","Grace Kelly"],0,"Zsa Zsa Gabor. Elizabeth Taylor «només» vuit.","pre"],
+["Quin color NO surt a la bandera hongaresa?",["Blau","Vermell","Blanc","Verd"],0,"Vermell, blanc i verd.","pre"],
+["Quin dia és la festa nacional que recorda la revolució de 1848?",["15 de març","4 de juliol","12 d'octubre","1 de gener"],0,"El 15 de març.","pre"],
+["Contra qui va ser la revolució hongaresa de 1956?",["Contra el domini soviètic","Contra Àustria","Contra els otomans","Contra França"],0,"Va ser aixafada pels tancs soviètics.","pre"],
+["Quina illa del Danubi és un gran parc entre Buda i Pest?",["Illa Margarida","Illa Csepel","Illa dels Museus","Illa del Turul"],0,"Margitsziget, sense cotxes.","pre"],
+["Com es diu el pebrot farcit hongarès?",["Töltött paprika","Lecsó","Lángos","Halászlé"],0,"Farcit de carn i arròs amb salsa de tomàquet.","pre"],
+["Què és la halászlé?",["Una sopa de peix picant","Un pastís de nous","Un vi blanc","Un pa de pessic"],0,"La «sopa del pescador», vermella de paprika.","pre"],
+["Què és el lecsó?",["Un sofregit de pebrot, tomàquet i ceba","Un pastís","Un formatge","Una cervesa"],0,"Una mena de pisto hongarès.","pre"],
+["Com es diuen els panets salats típics, com magdalenes de formatge?",["Pogácsa","Strudel","Dobos","Gulyás"],0,"La pogácsa, ideal per picar.","pre"],
+["Quina porcellana de luxe és hongaresa?",["Herend","Meissen","Sèvres","Wedgwood"],0,"Herend, de 1826. La reina Victòria n'era fan.","pre"],
+["En hongarès, la lletra «s» es pronuncia com…",["La «x» de xarop","La «s» de sol","La «z» de zero","La «k»"],0,"Per això Budapest es diu «Budapeixt».","pre"],
+["I com es pronuncia «sz» en hongarès?",["Com la «s» de sol","Com la «x»","Com «ts»","Com la «z»"],0,"Szia es diu «sia».","pre"],
+["Quina marca hongaresa d'autobusos omplia les ciutats del bloc soviètic?",["Ikarus","Škoda","Lada","Trabant"],0,"Ikarus, de Budapest.","pre"],
+["Quina diferència horària hi ha entre Barcelona i Budapest?",["Cap","Una hora","Dues hores","Mitja hora"],0,"La mateixa hora.","pre"],
+["Quin és el segon riu més important d'Hongria?",["El Tisza","El Sava","El Moldava","El Drava"],0,"El Tisza travessa l'est del país.","pre"],
+["Quin esport aquàtic és una passió nacional, amb molts ors olímpics?",["El waterpolo","El surf","La vela","El piragüisme"],0,"Hongria és el país amb més ors olímpics de waterpolo.","pre"],
+["Quin rei va fundar l'estat hongarès cap a l'any 1000?",["Sant Esteve","Maties Corví","Béla IV","Árpád"],0,"Coronat el 1000 o el 1001.","pre"],
+["Qui era Árpád?",["El cabdill que va portar els magiars a la conca dels Carpats","Un rei del segle XX","Un compositor","Un sant"],0,"Va arribar cap al 896.","pre"],
+["En quina batalla de 1526 van perdre els hongaresos contra els otomans?",["Mohács","Lepant","Waterloo","Viena"],0,"Hi va morir el rei Lluís II.","pre"],
+["Quant de temps van governar els otomans Buda?",["Uns 145 anys","Uns 20 anys","Uns 500 anys","Mai"],0,"Del 1541 al 1686.","pre"],
+["Quin país compartia monarquia amb Hongria des del 1867?",["Àustria","Polònia","Prússia","Bohèmia"],0,"L'Imperi austrohongarès.","pre"],
+["Quin any va entrar Hongria a la Unió Europea?",["1995","2004","2010","1986"],1,"El 2004.","pre"],
+["Hongria fa servir l'euro?",["No, el fòrint","Sí, des del 2009","Només a Budapest","Sí, des del 2002"],0,"Encara fa servir el fòrint.","pre"],
+["Quin número d'emergències funciona a Hongria?",["112","911","061","999"],0,"El 112, com a tota la UE.","pre"],
+["Com es diu en hongarès un cafè històric de tota la vida?",["Kávéház","Étkezde","Romkocsma","Cukrászda"],0,"Kávéház. Cukrászda és una pastisseria.","pre"],
+["Quina emperadriu adoraven els hongaresos i parlava hongarès?",["Sissí (Elisabet)","Maria Teresa","Caterina la Gran","Victòria"],0,"Sissí estimava Hongria més que Viena.","pre"],
+["Quantes lletres té l'alfabet hongarès?",["26","29","44","33"],2,"44, amb lletres com cs, gy, ny, ö, ő o zs.","pre"],
+["Quin espècia és el símbol de la cuina hongaresa?",["La paprika","El safrà","La canyella","El comí"],0,"La paprika, dolça (édes) o picant (csípős).","pre"],
+["Quina ciutat hongaresa és famosa per la paprika?",["Szeged","Eger","Győr","Pécs"],0,"Szeged i Kalocsa.","pre"]];
 const TF=[
 ["L'escultor dels lleons del Pont de les Cadenes es va tirar al riu de vergonya.",0,"Mentida. Va viure molts anys més."],
 ["Liszt parlava un hongarès perfecte.",0,"Mentida. Va créixer parlant alemany i francès."],
@@ -799,22 +888,67 @@ const TF=[
 ["El cub de Rubik el va inventar un professor de Budapest.",1,"Veritat. Ernő Rubik, el 1974."],
 ["La Santa Corona hongaresa va passar anys a Fort Knox.",1,"Veritat. Fins que Carter la va retornar el 1978."],
 ["El Széchenyi va obrir el 1813.",0,"Mentida. Va obrir el 1913."],
-["L'hongarès és família del finès i l'estonià.",1,"Veritat, encara que ni ells l'entenen."]];
-const HU=[["Szia","Hola / adeu"],["Köszönöm","Gràcies"],["Kérem","Si us plau"],["Egészségedre","Salut (brindis)"],["Igen","Sí"],["Nem","No"],["Sör","Cervesa"],["Bocsánat","Perdó"],["Viszontlátásra","A reveure"],["Csípős","Picant"],["Édes","Dolç"],["Számlát kérek","El compte, si us plau"]];
+["L'hongarès és família del finès i l'estonià.",1,"Veritat, encara que ni ells l'entenen."],
+["Budapest té més de cent fonts termals.",1,"Veritat. Per això l'anomenen «ciutat dels balnearis»."],
+["Les sabates vora el Danubi són de ferro.",1,"Veritat. Seixanta parells de sabates d'època."],
+["El Parlament és l'edifici més gran d'Hongria.",1,"Veritat, amb 691 sales."],
+["El Danubi travessa més països que cap altre riu del món.",1,"Veritat: deu països."],
+["Budapest eren tres ciutats fins al 1873.",1,"Veritat: Buda, Pest i Óbuda."],
+["El metro M1 de Budapest és el més antic del món.",0,"Mentida. És el més antic de l'Europa continental; Londres va abans."],
+["A Hongria tota la paprika és picant.",0,"Mentida. N'hi ha de dolça (édes) i de picant (csípős)."],
+["El cub de Rubik es deia al principi «cub màgic».",1,"Veritat: «Bűvös kocka»."],
+["Harry Houdini va néixer a Budapest.",1,"Veritat, el 1874."],
+["La pálinka només es pot fer de raïm.",0,"Mentida. Es fa de pruna, albercoc, pera, cirera…"],
+["La Basílica és més alta que el Parlament.",0,"Mentida. Tots dos fan 96 metres."],
+["Al Széchenyi s'hi pot banyar a l'aire lliure en ple hivern.",1,"Veritat. L'aigua surt calenta tot l'any."],
+["El Pont de les Cadenes el va dissenyar un hongarès.",0,"Mentida. Va ser l'anglès William Tierney Clark."],
+["El funicular del Castell és l'original del 1870, sense tocar.",0,"Mentida. La guerra el va destruir i el van refer el 1986."],
+["Hongria té sortida al mar.",0,"Mentida. Per això estimen tant el Balaton."],
+["El Dobos torta porta una capa de caramel a sobre.",1,"Veritat. Dura és, eh."],
+["La Gran Sinagoga del carrer Dohány és la més gran d'Europa.",1,"Veritat."],
+["El Szimpla Kert era una fàbrica d'estufes.",1,"Veritat."],
+["El castell de Vajdahunyad s'inspira, en part, en un castell de Transsilvània.",1,"Veritat. El de Hunyad, que dona nom al conjunt."],
+["La Santa Dreta és la mà esquerra de sant Esteve.",0,"Mentida, és la dreta. Ho diu el nom!"],
+["El Mercat Central obre els diumenges.",0,"Mentida. Diumenge està tancat."],
+["Gerbeaud era un pastisser suís.",1,"Veritat. El seu nom encara és al cafè."],
+["Sissí va ser coronada reina d'Hongria a l'església de Maties.",1,"Veritat, el 1867."],
+["L'aeroport de Budapest porta el nom de Liszt.",1,"Veritat."],
+["El Danubi és realment de color blau.",0,"Mentida. Sol ser verdós o marronós, digui el que digui Strauss."],
+["L'Òpera de Budapest és més gran que la de Viena.",0,"Mentida. L'emperador no ho hauria permès."],
+["L'hongarès té més de quinze casos gramaticals.",1,"Veritat: uns divuit."],
+["El lángos es cou al forn.",0,"Mentida. Es fregeix."],
+["La revolució hongaresa de 1956 va triomfar.",0,"Mentida. Els soviètics la van aixafar en pocs dies."],
+["El turul és l'ocell mitològic dels hongaresos.",1,"Veritat. Hola, sóc jo."],
+["Puskás va jugar al Reial Madrid.",1,"Veritat. Hi va guanyar tres Copes d'Europa."],
+["El bolígraf el va inventar un hongarès.",1,"Veritat. László Bíró."],
+["A Hongria es condueix per l'esquerra.",0,"Mentida. Per la dreta, com aquí."],
+["L'alfabet hongarès té 44 lletres.",1,"Veritat."],
+["Hongria fa servir l'euro.",0,"Mentida. Fan servir el fòrint."],
+["Els otomans van governar Buda durant uns 145 anys.",1,"Veritat, del 1541 al 1686."],
+["La Plaça dels Herois té estàtues dels set cabdills magiars.",1,"Veritat, amb Árpád al davant."],
+["El castell de Vajdahunyad va ser primer de fusta i cartró.",1,"Veritat. Era un decorat del 1896."]];
+const HU=[["Szia","Hola / adeu"],["Köszönöm","Gràcies"],["Kérem","Si us plau"],["Egészségedre","Salut (brindis)"],["Igen","Sí"],["Nem","No"],["Sör","Cervesa"],["Bocsánat","Perdó"],["Viszontlátásra","A reveure"],["Csípős","Picant"],["Édes","Dolç"],["Számlát kérek","El compte, si us plau"],
+["Jó reggelt","Bon dia (al matí)"],["Jó napot","Bon dia (formal)"],["Jó estét","Bon vespre"],["Jó éjszakát","Bona nit"],["Hogy vagy?","Com estàs?"],["Jól vagyok","Estic bé"],["Nem értem","No ho entenc"],["Beszél angolul?","Parla anglès?"],["Mennyibe kerül?","Quant costa?"],["Hol van?","On és?"],["Mosdó","Lavabo"],["Víz","Aigua"],["Bor","Vi"],["Kávé","Cafè"],["Kenyér","Pa"],["Leves","Sopa"],["Hús","Carn"],["Csirke","Pollastre"],["Hal","Peix"],["Sajt","Formatge"],["Tej","Llet"],["Só","Sal"],["Finom","Boníssim"],["Nagyon","Molt"],["Szeretlek","T'estimo"],["Szép","Bonic"],["Kijárat","Sortida"],["Bejárat","Entrada"],["Nyitva","Obert"],["Zárva","Tancat"],["Megálló","Parada"],["Jegy","Bitllet"],["Repülőtér","Aeroport"],["Utca","Carrer"],["Tér","Plaça"],["Híd","Pont"],["Vár","Castell"],["Templom","Església"],["Fürdő","Balneari"],["Piac","Mercat"],["Egy","U"],["Kettő","Dos"],["Három","Tres"],["Ma","Avui"],["Holnap","Demà"],["Tegnap","Ahir"],["Balra","A l'esquerra"],["Jobbra","A la dreta"],["Egyenesen","Recte"],["Segítség!","Ajuda!"],["Gyógyszertár","Farmàcia"],["Boldog karácsonyt!","Bon Nadal!"],["Még egyet","Un altre, si us plau"],["Elnézést","Disculpi"]];
 const WHO=["Qui és més probable que es perdi pel castell?","Qui gastarà més en records?","Qui tastarà la paprika més picant?","Qui farà més fotos en un sol dia?","Qui sortirà primer de l'aigua calenta per fred?","Qui s'aprendrà abans una paraula en hongarès?","Qui demanarà un segon vi calent?","Qui s'adormirà primer al bus?","Qui s'atreviria a seure a la banyera del Szimpla?","Qui parlaria amb en Turi si fos real?","Qui triaria el restaurant si poguéssim tornar demà?","Qui recordarà més coses del viatge d'aquí a un any?"];
 let G=null;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function seenIds(){const now=new Date();const s=new Set();DAYS.forEach(d=>d.items.forEach(it=>{const[hh,mm]=it.t.split(":").map(Number);const dt=new Date(d.date+"T"+String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0")+":00");if(hh<5)dt.setDate(dt.getDate()+1);if(st.done[it.id]||dt<=now)s.add(it.id)}));return s}
-function quizPool(){const s=seenIds();const p=QUIZ.filter(q=>s.has(q[4]));return p.length>=5?p:p.concat(shuf(PRE).slice(0,5-p.length))}
+function quizPool(){const s=seenIds();return QUIZ.filter(q=>s.has(q[4]))}
 function fresh(m,list,n){st.used=st.used||{};let u=st.used[m]=st.used[m]||[];
   let pick=shuf(list.filter(q=>!u.includes(q[0]))).slice(0,n);
-  if(pick.length<n){u=st.used[m]=[];pick=pick.concat(shuf(list.filter(q=>!pick.includes(q))).slice(0,n-pick.length))}
+  if(pick.length<n){u=st.used[m]=u.filter(x=>!list.some(q=>q[0]===x));pick=pick.concat(shuf(list.filter(q=>!pick.includes(q))).slice(0,n-pick.length))}
   pick.forEach(q=>{if(!u.includes(q[0]))u.push(q[0])});save();return pick}
-function gStart(m,allTrip){
-  if(m==="quiz"){const pool=quizPool();G={m,qs:fresh("quiz",pool,Math.min(10,pool.length)),i:0,s:0,ans:null}}
-  if(m==="tf")G={m,qs:fresh("tf",TF,6),i:0,s:0,ans:null};
-  if(m==="hu")G={m,qs:fresh("hu",HU,6).map(([w,t])=>{const opts=shuf([t,...shuf(HU.filter(x=>x[1]!==t)).slice(0,3).map(x=>x[1])]);return[w,opts,opts.indexOf(t)]}),i:0,s:0,ans:null};
-  if(m==="who")G={m,qs:shuf(WHO),i:0};
+function freshQuiz(n){st.used=st.used||{};const u=st.used.quiz=st.used.quiz||[];
+  const seen=shuf(quizPool().filter(q=>!u.includes(q[0])));
+  const k=Math.min(seen.length,Math.ceil(n*.7));let pick=seen.slice(0,k);
+  pick=pick.concat(fresh("pre",PRE,n-pick.length));
+  pick.forEach(q=>{if(!u.includes(q[0]))u.push(q[0])});save();return shuf(pick)}
+function huQ(list){return list.map(([w,t])=>{const opts=shuf([t,...shuf(HU.filter(x=>x[1]!==t)).slice(0,3).map(x=>x[1])]);return[w,opts,opts.indexOf(t)]})}
+function gStart(m,duel){const n=duel?10:(m==="quiz"?8:6);
+  if(m==="quiz")G={m,qs:freshQuiz(n),i:0,s:0,ans:null};
+  if(m==="tf")G={m,qs:fresh("tf",TF,n),i:0,s:0,ans:null};
+  if(m==="hu")G={m,qs:huQ(fresh("hu",HU,n)),i:0,s:0,ans:null};
+  if(duel){G.duel=true;G.sc=[0,0];G.log=[];G.ph="pass"}
   render();window.scrollTo(0,0)}
 function verdict(s,n){const p=s/n;return p===1?"Perfecte! En Turi us nomena magiars d'honor.":p>=.7?"Molt bé! En Turi està orgullós.":p>=.4?"No està malament. En Turi diu que torneu a escoltar els àudios.":"Uf. En Turi s'amaga sota l'ala."}
 function qInfo(q){let title,opts,ok,expl,extra="";
@@ -822,6 +956,11 @@ function qInfo(q){let title,opts,ok,expl,extra="";
   if(G.m==="tf"){title=q[0];opts=["Veritat","Mentida"];ok=q[1]?0:1;expl=q[2]}
   if(G.m==="hu"){title="Què vol dir «"+q[0]+"»?";opts=q[1];ok=q[2];expl="";extra=`<button class="btn" data-gsay="${esc(q[0])}">▶ Escolta-ho</button>`}
   return{title,opts,ok,expl,extra}}
+function duelPhrase(a,b){const D=duelSt();if(a===b)return shuf(["Empat! En Turi no sap a qui donar la medalla, així que se la queda ell.","Empat tècnic. Desempat: qui aguanti més estona dins l'aigua del Széchenyi.","Empat. Esteu fets l'un per l'altre… fins i tot a l'hora de fallar.","Empat! Ningú paga el vi calent. O tots dos, que és millor."])[0];
+  const w=D.n[a>b?0:1],l=D.n[a>b?1:0],d=Math.abs(a-b);
+  if(d===1)return shuf([`Per un pèl! Guanya ${w}, però ${l} li ha fet suar la cansalada.`,`Guanya ${w} per la mínima. ${l}, la revenja és a un clic.`,`${w} guanya per un punt. Tan just com el Pont de les Cadenes per arribar a l'enterrament.`])[0];
+  if(d>=4)return shuf([`Pallissa històrica! ${w} ha arrasat com els otomans el 1541. ${l}, demana asil a en Turi.`,`${w} ho sap tot. ${l} ho sap… on és el lavabo, que en hongarès és «mosdó».`,`Golejada de ${w}. ${l}, en Turi s'ha amagat sota l'ala de la vergonya que passa.`])[0];
+  return shuf([`Guanya ${w}! ${l} paga el pròxim vi calent, són les normes.`,`${w}, magiar d'honor. ${l}, a tornar a escoltar els àudios d'en Turi.`,`${w} s'endú la Santa Corona. ${l}, la Santa Dreta… per aplaudir.`,`${l}, t'has quedat més glaçat que el Danubi el 1820. Bravo, ${w}!`,`${w} domina Budapest. ${l} domina l'art de triar la resposta equivocada.`,`Fins i tot els lleons sense llengua aplaudeixen ${w}. ${l}, ànims, que encara queda viatge.`])[0]}
 function duelSt(){st.duel=st.duel||{n:["Júlia","Martí"],w:[0,0],e:0};if(st.duel.n[0]==="Jugador 1")st.duel.n[0]="Júlia";if(st.duel.n[1]==="Jugador 2")st.duel.n[1]="Martí";return st.duel}
 function gamesHTML(){
   st.best=st.best||{};const D=duelSt();const duel=st.gmode==="duel";
@@ -831,22 +970,22 @@ function gamesHTML(){
     ${duel?`<div class="board"><div class="bh"><b>Marcador de rondes</b><small>${lead}${D.e?` · ${D.e} empats`:""}</small></div>
       ${[0,1].map(k=>`<div class="pl${D.w[k]>D.w[1-k]?" lead":""}"><input data-pname="${k}" value="${esc(D.n[k])}" aria-label="Nom del jugador ${k+1}" maxlength="16"><span class="w">${D.w[k]}</span><button class="mini" data-wadj="${k},-1" aria-label="Treu una ronda">−</button><button class="mini" data-wadj="${k},1" aria-label="Suma una ronda">+</button></div>`).join("")}
       <div class="acts"><button class="btn" data-wreset="1">Reinicia el marcador</button></div></div>
-      <p class="tip">Les mateixes preguntes per a tots dos. Respon un, passa el mòbil, respon l'altre. Qui encerti més guanya la ronda.</p>`:`<p class="tip">Jocs d'en Turi per a la cua, el bus o el sopar.</p>`}
+      <p class="tip">Per torns i amb preguntes diferents per a cadascú: cap pregunta es repeteix. Al final, la llista amb qui ha encertat què.</p>`:`<p class="tip">Jocs d'en Turi per a la cua, el bus o el sopar.</p>`}
     <div class="ggrid">
     ${card("quiz","🧠","Què heu vist?",(()=>{const n=seenIds();const k=QUIZ.filter(q=>n.has(q[4])).length;return k?k+" preguntes dels llocs on ja heu estat":"Preguntes d'escalfament: encara no heu visitat res"})())}${card("tf","🦅","Veritat o mentida d'en Turi","En Turi exagera… o no?")}${card("hu","🗣","Hongarès exprés","Què vol dir cada paraula?")}</div></div>`}
   const back=`<button class="btn" data-gback="1">← Jocs</button>`;
   if(G.duel){
     const n=G.qs.length;
     if(G.i>=n){const [a,b]=G.sc;const win=a===b?-1:(a>b?0:1);
-      return `<div class="games">${back}<div class="gq done"><small>Resultat de la ronda</small><h3>${a} – ${b}</h3><p><b>${win<0?"Empat! En Turi no sap a qui donar la medalla.":"🏆 Guanya "+esc(D.n[win])+"!"}</b></p>
-      <p class="sub">Marcador total: ${esc(D.n[0])} ${D.w[0]} – ${D.w[1]} ${esc(D.n[1])}</p><div class="acts"><button class="btn play" data-g="${G.m}">Una altra ronda</button></div></div></div>`}
-    const q=G.qs[G.i];const I=qInfo(q);const hdr=`<small>Pregunta ${G.i+1} de ${n} · ${esc(D.n[0])} ${G.sc[0]} – ${G.sc[1]} ${esc(D.n[1])}</small>`;
-    if(G.ph==="pass")return `<div class="games">${back}<div class="gq done"><small>Ara li toca a</small><h3 style="font-size:30px">${esc(D.n[1])}</h3><p>Passa-li el mòbil sense mirar! 🙈</p><div class="acts"><button class="btn play" data-gph="b">Sóc ${esc(D.n[1])}, endavant</button></div></div></div>`;
-    if(G.ph==="a"||G.ph==="b"){const who=G.ph==="a"?0:1;
-      return `<div class="games">${back}<div class="gq">${hdr}<p class="turn p${who}">Torn de <b>${esc(D.n[who])}</b></p><h3>${esc(I.title)}</h3>${I.extra}<div class="opts">${I.opts.map((o,k)=>`<button class="opt" data-dans="${k}">${esc(o)}</button>`).join("")}</div></div></div>`}
-    const pk=G.picks;
-    return `<div class="games">${back}<div class="gq">${hdr}<h3>${esc(I.title)}</h3><div class="opts">${I.opts.map((o,k)=>`<div class="opt${k===I.ok?" ok":(pk.includes(k)?" ko":"")}">${esc(o)}${pk[0]===k?` <span class="tag p0">${esc(D.n[0])}</span>`:""}${pk[1]===k?` <span class="tag p1">${esc(D.n[1])}</span>`:""}</div>`).join("")}</div>
-    <p class="gx">${[0,1].map(k=>`<b>${esc(D.n[k])}:</b> ${pk[k]===I.ok?"✅":"❌"}`).join(" · ")}${I.expl?"<br>"+esc(I.expl):""}</p><div class="acts"><button class="btn play" data-gnext="1">${G.i+1<n?"Següent pregunta":"Veure qui guanya"}</button></div></div></div>`}
+      const list=G.log.map((r,j)=>`<li class="dl ${r.hit?"hit":"miss"}"><span class="tag p${r.p}">${esc(D.n[r.p])}</span> ${r.hit?"✅":"❌"} <b>${esc(r.t)}</b><small>Resposta: ${esc(r.ok)}${r.hit?"":` · va dir: ${esc(r.a)}`}</small></li>`).join("");
+      return `<div class="games">${back}<div class="gq done"><small>Resultat del duel</small><h3>${a} – ${b}</h3><p class="sub">${esc(D.n[0])} ${a} encerts · ${esc(D.n[1])} ${b} encerts</p><p class="dphrase"><b>${win<0?"":"🏆 "}${esc(G.phrase)}</b></p>
+      <p class="sub">Marcador de rondes: ${esc(D.n[0])} ${D.w[0]} – ${D.w[1]} ${esc(D.n[1])}</p></div>
+      <div class="gq"><small>Totes les preguntes</small><ol class="dlist">${list}</ol><div class="acts"><button class="btn play" data-g="${G.m}">Una altra ronda</button></div></div></div>`}
+    const p=G.i%2;const q=G.qs[G.i];const I=qInfo(q);const hdr=`<small>Pregunta ${G.i+1} de ${n} · ${esc(D.n[0])} ${G.sc[0]} – ${G.sc[1]} ${esc(D.n[1])}</small>`;
+    if(G.ph==="pass")return `<div class="games">${back}<div class="gq done">${hdr}<p>Li toca a</p><h3 class="turnname p${p}" style="font-size:34px">${esc(D.n[p])}</h3><p>${G.i?"Passa-li el mòbil! 📱":"Comença el duel! Cada pregunta és diferent per a cadascú."}</p><div class="acts"><button class="btn play" data-gph="q">Sóc ${esc(D.n[p])}, endavant</button></div></div></div>`;
+    const r=G.ph==="rev"?G.log[G.log.length-1]:null;
+    return `<div class="games">${back}<div class="gq">${hdr}<p class="turn p${p}">Torn de <b>${esc(D.n[p])}</b></p><h3>${esc(I.title)}</h3>${I.extra}<div class="opts">${I.opts.map((o,k)=>r?`<div class="opt${k===I.ok?" ok":(k===r.k?" ko":"")}">${esc(o)}</div>`:`<button class="opt" data-dans="${k}">${esc(o)}</button>`).join("")}</div>
+    ${r?`<p class="gx"><b>${r.hit?"Correcte! +1 per a "+esc(D.n[p]):"No! "+esc(D.n[p])+" es queda a zero"}</b>${I.expl?" "+esc(I.expl):""}</p><div class="acts"><button class="btn play" data-gnext="1">${G.i+1<n?"Següent: "+esc(D.n[1-p]):"Veure qui guanya"}</button></div>`:""}</div></div>`}
   if(G.i>=G.qs.length){const n=G.qs.length;return `<div class="games">${back}<div class="gq done"><small>Resultat</small><h3>${G.s} de ${n}</h3><p>${esc(verdict(G.s,n))}</p><div class="acts"><button class="btn play" data-g="${G.m}">Tornar a jugar</button></div></div></div>`}
   const q=G.qs[G.i];const {title,opts,ok,expl,extra}=qInfo(q);
   const a=G.ans;
@@ -857,14 +996,14 @@ function gClick(b){
   if(b.dataset.gmode){st.gmode=b.dataset.gmode;save();G=null;render();return true}
   if(b.dataset.wadj){const D=duelSt();const[k,d]=b.dataset.wadj.split(",").map(Number);D.w[k]=Math.max(0,D.w[k]+d);save();render();return true}
   if(b.dataset.wreset){const D=duelSt();D.w=[0,0];D.e=0;save();render();return true}
-  if(b.dataset.g){gStart(b.dataset.g,!!b.dataset.gall);if(G&&st.gmode==="duel"&&G.m!=="who"){G.duel=true;G.sc=[0,0];G.ph="a";G.picks=[null,null];render()}return true}
+  if(b.dataset.g){gStart(b.dataset.g,st.gmode==="duel");return true}
   if(b.dataset.gback){G=null;render();return true}
   if(b.dataset.gsay){speak(b.dataset.gsay,b.dataset.gsay,"hu",true);return true}
   if(b.dataset.gph){G.ph=b.dataset.gph;render();window.scrollTo(0,0);return true}
-  if(b.dataset.dans!=null&&G&&G.duel){const k=+b.dataset.dans;if(G.ph==="a"){G.picks[0]=k;G.ph="pass"}else if(G.ph==="b"){G.picks[1]=k;const ok=qInfo(G.qs[G.i]).ok;G.picks.forEach((p,j)=>{if(p===ok)G.sc[j]++});G.ph="rev"}render();window.scrollTo(0,0);return true}
+  if(b.dataset.dans!=null&&G&&G.duel&&G.ph==="q"){const k=+b.dataset.dans;const p=G.i%2;const I=qInfo(G.qs[G.i]);const hit=k===I.ok;if(hit)G.sc[p]++;G.log.push({p,k,hit,t:I.title,ok:I.opts[I.ok],a:I.opts[k]});G.ph="rev";render();return true}
   if(b.dataset.gans!=null&&G&&G.ans==null){G.ans=+b.dataset.gans;const q=G.qs[G.i];const ok=G.m==="quiz"?q[2]:G.m==="tf"?(q[1]?0:1):q[2];if(G.ans===ok)G.s++;render();return true}
   if(b.dataset.gnext){
-    if(G.duel){G.i++;G.picks=[null,null];G.ph="a";if(G.i>=G.qs.length){const D=duelSt();const[a,c]=G.sc;if(a===c)D.e++;else D.w[a>c?0:1]++;save()}render();window.scrollTo(0,0);return true}
+    if(G.duel){G.i++;G.ph="pass";if(G.i>=G.qs.length){const D=duelSt();const[a,c]=G.sc;if(a===c)D.e++;else D.w[a>c?0:1]++;G.phrase=duelPhrase(a,c);save()}render();window.scrollTo(0,0);return true}
     G.i++;G.ans=null;if(G.m!=="who"&&G.i>=G.qs.length){st.best=st.best||{};st.best[G.m]=Math.max(st.best[G.m]||0,G.s);save()}render();return true}
   return false}
 
