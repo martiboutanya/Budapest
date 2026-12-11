@@ -50,10 +50,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--green);outline-offs
 </style>
 <div class="splash" id="splash" aria-hidden="true"><div class="slogo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46c0-14 8-24 20-24 9 0 14 6 14 13 0 10-9 17-20 17-7 0-14-2-14-6z" fill="#f3e3c4"/><path d="M30 44c-10-2-18-10-20-20 8 2 16 6 22 14z" fill="#e6c98f"/><circle cx="40" cy="25" r="10" fill="#f3e3c4"/><circle cx="44" cy="23" r="1.8" fill="#1b1d1c"/><path d="M47 25l9 3-8 3z" fill="#f2c14e"/><path d="M34 14l3 5 3-6 2 6 3-4v6H34z" fill="#f2c14e"/></svg></div><b>Budapest 2026</b><small>La guia d'en Turi</small><div class="sflag"><i></i><i></i><i></i></div></div>
 <header class="top"><div class="in">
-  <div class="hrow"><h1>Budapest 2026</h1><div class="hr"><div class="cbar"><label><input id="ceur" type="number" inputmode="decimal" value="10" aria-label="Euros"><span>€</span></label><b aria-hidden="true">=</b><label><input id="chuf" type="number" inputmode="decimal" aria-label="Fòrints"><span>Ft</span></label></div><button class="cam" id="camBtn" aria-label="Traduir amb la càmera o text">📷</button></div></div>
+  <div class="hrow"><h1>Budapest 2026</h1><button class="cam" id="camBtn" aria-label="Traduir amb la càmera o text">📷<span>Traduir</span></button></div>
+  <div class="hrow2"><div class="cbar"><label><input id="ceur" type="number" inputmode="decimal" value="10" aria-label="Euros"><span>€</span></label><b aria-hidden="true">=</b><label><input id="chuf" type="number" inputmode="decimal" aria-label="Fòrints"><span>Ft</span></label></div><button class="rpill" id="rbar" aria-label="Obre els reptes"></button></div>
   <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
   <nav class="tabs" role="tablist" id="tabs"></nav>
-  <button class="rbar" id="rbar" aria-label="Obre els reptes"></button>
 </div><div class="flag"><i></i><i></i></div></header>
 
 <style>
@@ -262,6 +262,24 @@ input,select,textarea{font-size:16px}
 .btn:active,.chip:active,.ridebtn:active,.pasbtn:active,.foldrow:active,.tabs button:active{transform:scale(.97)}
 .it,.ride2,.leg{transition:opacity .25s}
 :root{--r-card:18px}.it,.ride2,.board,.gq,.game,.score,.info .box,.mapbox{border-radius:var(--r-card)!important}
+</style>
+<style>
+/* header v3 */
+.top{padding:10px max(4vw,12px) 0!important}
+.hrow{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px!important}
+.top h1{font-size:clamp(20px,6.2vw,30px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.cam{flex:none;width:auto!important;height:40px!important;min-height:0;border-radius:20px!important;padding:0 14px 0 10px!important;font-size:18px!important;display:flex;align-items:center;gap:6px}
+.cam span{display:inline!important;font-size:14px;font-weight:700}
+.hrow2{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.hrow2 .cbar{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.hrow2 .cbar label{flex:1;min-width:0;display:flex;align-items:center;background:#fff;border-radius:10px;padding:0 8px 0 0}
+.hrow2 .cbar input{width:100%!important;min-width:0;min-height:38px;font-size:16px!important;padding:4px 4px 4px 10px}
+.hrow2 .cbar b{flex:none;font-size:15px}
+.rpill{flex:none;display:flex;align-items:center;gap:6px;height:38px;border:0;border-radius:19px;background:rgba(0,0,0,.18);color:#fff;padding:0 12px 0 8px;font:inherit;cursor:pointer}
+.rp1{font-size:17px}.rp2{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.rp2 b{font-size:13px;line-height:1}.rp2 i{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}.rp2 em{display:block;height:100%;background:#f2c14e}
+.tabs{padding-bottom:8px}
+.top .flag{margin:0 calc(-1*max(4vw,12px))!important}
+@media(max-width:340px){.cam span{display:none!important}.cam{padding:0 10px!important}.rp2 i{width:30px}}
 </style>
 <main>
   <div class="now" id="now"></div>
@@ -1034,7 +1052,7 @@ const bgoTarget=()=>isAndroid&&!INCLAUDE?"":' target="_blank" rel="noopener"';
 const gm=(o,d,m)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+"&travelmode="+m;
 const $=id=>document.getElementById(id);
 function tabs(){$("tabs").innerHTML=[["inici","Inici"],["map","Mapa"],["jocs","Jocs"],["info","Info"]].map(([id,l])=>`<button role="tab" aria-selected="${id===cur}" data-day="${id}">${l}</button>`).join("")}
-function rbar(){st.rep=st.rep||{};const max=REPTES.reduce((a,r)=>a+r[1],0),pts=REPTES.reduce((a,r,i)=>a+(st.rep[i]?r[1]:0),0),done=REPTES.filter((r,i)=>st.rep[i]).length,pc=Math.round(pts/max*100);$("rbar").innerHTML=`<span>🏆 Reptes ${done}/${REPTES.length}</span><span class="rb"><i style="width:${pc}%"></i></span><span>${pc}%</span>`}
+function rbar(){st.rep=st.rep||{};const max=REPTES.reduce((a,r)=>a+r[1],0),pts=REPTES.reduce((a,r,i)=>a+(st.rep[i]?r[1]:0),0),pc=Math.round(pts/max*100);$("rbar").innerHTML=`<span class="rp1">🏆</span><span class="rp2"><b>${pc}%</b><i><em style="width:${pc}%"></em></i></span>`;$("rbar").setAttribute("aria-label","Reptes: "+pc+"% completat. Obre els reptes")}
 function mins(t){const[h,m]=t.split(":").map(Number);return (h<5?h+24:h)*60+m}
 function nowBox(){
   const d=DAYS.find(x=>x.date===today);const el=$("now");
