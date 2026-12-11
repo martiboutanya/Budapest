@@ -121,6 +121,14 @@ details.txt p{margin:6px 0 0;white-space:pre-line;font-size:16px}
 .score span{color:var(--mute);font-size:14px}.score p{margin:6px 0 8px;font-weight:600}
 .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
 .chk.rp{margin-top:8px;background:color-mix(in srgb,#f2c14e 18%,transparent);border-radius:10px;padding:8px 10px}.chk.rp small{display:block;font-weight:700;color:#9a6b00;font-size:13px}
+.board{background:var(--paper);box-shadow:var(--shadow);border-radius:18px;padding:12px 14px;margin-bottom:10px}.board .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.board .bh b{font-family:Fraunces,Georgia,serif;font-size:18px}.board .bh small{color:var(--mute)}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.pl input{flex:1;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;font-size:16px;font-weight:700;background:var(--bg);color:var(--ink)}
+.pl .w{font-family:Fraunces,Georgia,serif;font-size:28px;font-weight:700;min-width:36px;text-align:center}.pl.lead .w{color:#c8102e}.pl.lead input{border-color:#f2c14e}
+.mini{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px}
+.turn{margin:2px 0 6px;font-size:15px}.turn.p0 b{color:#c8102e}.turn.p1 b{color:var(--blue)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 7px;margin-left:6px;color:#fff;vertical-align:middle}.tag.p0{background:#c8102e}.tag.p1{background:var(--blue)}
+div.opt{display:block}
+.dsub.gmode{grid-template-columns:1fr 1fr}
 .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .game{min-height:150px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
 .game span{font-size:32px}.game b{font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.15}.game small{color:var(--mute);font-size:13px}.game em{font-style:normal;color:var(--green);font-weight:700;font-size:13px;margin-top:auto}
@@ -646,29 +654,55 @@ function gStart(m,allTrip){
   if(m==="who")G={m,qs:shuf(WHO),i:0};
   render();window.scrollTo(0,0)}
 function verdict(s,n){const p=s/n;return p===1?"Perfecte! En Turi us nomena magiars d'honor.":p>=.7?"Molt bé! En Turi està orgullós.":p>=.4?"No està malament. En Turi diu que torneu a escoltar els àudios.":"Uf. En Turi s'amaga sota l'ala."}
-function gamesHTML(){
-  st.best=st.best||{};
-  if(!G){const card=(id,ic,t,d)=>`<button class="game" data-g="${id}"><span>${ic}</span><b>${t}</b><small>${d}</small>${st.best[id]!=null?`<em>Rècord: ${st.best[id]}</em>`:""}</button>`;
-    return `<div class="games"><p class="tip">Jocs d'en Turi per a la cua, el bus o el sopar.</p><div class="ggrid">
-    ${card("quiz","🧠","Què heu vist?",(()=>{const n=seenIds();const k=QUIZ.filter(q=>n.has(q[4])).length;return k?k+" preguntes dels llocs on ja heu estat":"Preguntes d'escalfament: encara no heu visitat res"})())}${card("tf","🦅","Veritat o mentida d'en Turi","En Turi exagera… o no?")}${card("hu","🗣","Hongarès exprés","Què vol dir cada paraula?")}</div></div>`}
-  const back=`<button class="btn" data-gback="1">← Jocs</button>`;
-  if(G.m==="quizwait")return `<div class="games">${back}<div class="gq"><small>Què heu vist?</small><h3>Encara no heu vist prou coses!</h3><p>En Turi només pregunta pels llocs on ja heu estat. Les preguntes s'obren quan passa l'hora de cada parada o quan la marqueu com a «Fet».</p><div class="acts"><button class="btn" data-g="quiz" data-gall="1">Jugar amb tot el viatge (spoilers!)</button></div></div></div>`;
-  if(G.m==="who"){const q=G.qs[G.i%G.qs.length];return `<div class="games">${back}<div class="gq"><small>Compteu fins a tres i assenyaleu-vos alhora</small><h3>${esc(q)}</h3><div class="acts"><button class="btn play" data-gnext="1">Següent pregunta</button></div></div></div>`}
-  if(G.i>=G.qs.length){const n=G.qs.length;return `<div class="games">${back}<div class="gq done"><small>Resultat</small><h3>${G.s} de ${n}</h3><p>${esc(verdict(G.s,n))}</p><div class="acts"><button class="btn play" data-g="${G.m}">Tornar a jugar</button></div></div></div>`}
-  const q=G.qs[G.i];let title,opts,ok,expl,extra="";
+function qInfo(q){let title,opts,ok,expl,extra="";
   if(G.m==="quiz"){title=q[0];opts=q[1];ok=q[2];expl=q[3]}
   if(G.m==="tf"){title=q[0];opts=["Veritat","Mentida"];ok=q[1]?0:1;expl=q[2]}
   if(G.m==="hu"){title="Què vol dir «"+q[0]+"»?";opts=q[1];ok=q[2];expl="";extra=`<button class="btn" data-gsay="${esc(q[0])}">▶ Escolta-ho</button>`}
+  return{title,opts,ok,expl,extra}}
+function duelSt(){st.duel=st.duel||{n:["Jugador 1","Jugador 2"],w:[0,0],e:0};return st.duel}
+function gamesHTML(){
+  st.best=st.best||{};const D=duelSt();const duel=st.gmode==="duel";
+  if(!G){const card=(id,ic,t,d)=>`<button class="game" data-g="${id}"><span>${ic}</span><b>${t}</b><small>${d}</small>${!duel&&st.best[id]!=null?`<em>Rècord: ${st.best[id]}</em>`:""}</button>`;
+    const lead=D.w[0]===D.w[1]?"Empat":"Guanya "+esc(D.n[D.w[0]>D.w[1]?0:1]);
+    return `<div class="games"><div class="dsub gmode"><button data-gmode="solo" aria-pressed="${!duel}">👤 Sol<small>Contra en Turi</small></button><button data-gmode="duel" aria-pressed="${duel}">⚔️ Duel<small>Un contra l'altre</small></button></div>
+    ${duel?`<div class="board"><div class="bh"><b>Marcador de rondes</b><small>${lead}${D.e?` · ${D.e} empats`:""}</small></div>
+      ${[0,1].map(k=>`<div class="pl${D.w[k]>D.w[1-k]?" lead":""}"><input data-pname="${k}" value="${esc(D.n[k])}" aria-label="Nom del jugador ${k+1}" maxlength="16"><span class="w">${D.w[k]}</span><button class="mini" data-wadj="${k},-1" aria-label="Treu una ronda">−</button><button class="mini" data-wadj="${k},1" aria-label="Suma una ronda">+</button></div>`).join("")}
+      <div class="acts"><button class="btn" data-wreset="1">Reinicia el marcador</button></div></div>
+      <p class="tip">Les mateixes preguntes per a tots dos. Respon un, passa el mòbil, respon l'altre. Qui encerti més guanya la ronda.</p>`:`<p class="tip">Jocs d'en Turi per a la cua, el bus o el sopar.</p>`}
+    <div class="ggrid">
+    ${card("quiz","🧠","Què heu vist?",(()=>{const n=seenIds();const k=QUIZ.filter(q=>n.has(q[4])).length;return k?k+" preguntes dels llocs on ja heu estat":"Preguntes d'escalfament: encara no heu visitat res"})())}${card("tf","🦅","Veritat o mentida d'en Turi","En Turi exagera… o no?")}${card("hu","🗣","Hongarès exprés","Què vol dir cada paraula?")}</div></div>`}
+  const back=`<button class="btn" data-gback="1">← Jocs</button>`;
+  if(G.duel){
+    const n=G.qs.length;
+    if(G.i>=n){const [a,b]=G.sc;const win=a===b?-1:(a>b?0:1);
+      return `<div class="games">${back}<div class="gq done"><small>Resultat de la ronda</small><h3>${a} – ${b}</h3><p><b>${win<0?"Empat! En Turi no sap a qui donar la medalla.":"🏆 Guanya "+esc(D.n[win])+"!"}</b></p>
+      <p class="sub">Marcador total: ${esc(D.n[0])} ${D.w[0]} – ${D.w[1]} ${esc(D.n[1])}</p><div class="acts"><button class="btn play" data-g="${G.m}">Una altra ronda</button></div></div></div>`}
+    const q=G.qs[G.i];const I=qInfo(q);const hdr=`<small>Pregunta ${G.i+1} de ${n} · ${esc(D.n[0])} ${G.sc[0]} – ${G.sc[1]} ${esc(D.n[1])}</small>`;
+    if(G.ph==="pass")return `<div class="games">${back}<div class="gq done"><small>Ara li toca a</small><h3 style="font-size:30px">${esc(D.n[1])}</h3><p>Passa-li el mòbil sense mirar! 🙈</p><div class="acts"><button class="btn play" data-gph="b">Sóc ${esc(D.n[1])}, endavant</button></div></div></div>`;
+    if(G.ph==="a"||G.ph==="b"){const who=G.ph==="a"?0:1;
+      return `<div class="games">${back}<div class="gq">${hdr}<p class="turn p${who}">Torn de <b>${esc(D.n[who])}</b></p><h3>${esc(I.title)}</h3>${I.extra}<div class="opts">${I.opts.map((o,k)=>`<button class="opt" data-dans="${k}">${esc(o)}</button>`).join("")}</div></div></div>`}
+    const pk=G.picks;
+    return `<div class="games">${back}<div class="gq">${hdr}<h3>${esc(I.title)}</h3><div class="opts">${I.opts.map((o,k)=>`<div class="opt${k===I.ok?" ok":(pk.includes(k)?" ko":"")}">${esc(o)}${pk[0]===k?` <span class="tag p0">${esc(D.n[0])}</span>`:""}${pk[1]===k?` <span class="tag p1">${esc(D.n[1])}</span>`:""}</div>`).join("")}</div>
+    <p class="gx">${[0,1].map(k=>`<b>${esc(D.n[k])}:</b> ${pk[k]===I.ok?"✅":"❌"}`).join(" · ")}${I.expl?"<br>"+esc(I.expl):""}</p><div class="acts"><button class="btn play" data-gnext="1">${G.i+1<n?"Següent pregunta":"Veure qui guanya"}</button></div></div></div>`}
+  if(G.i>=G.qs.length){const n=G.qs.length;return `<div class="games">${back}<div class="gq done"><small>Resultat</small><h3>${G.s} de ${n}</h3><p>${esc(verdict(G.s,n))}</p><div class="acts"><button class="btn play" data-g="${G.m}">Tornar a jugar</button></div></div></div>`}
+  const q=G.qs[G.i];const {title,opts,ok,expl,extra}=qInfo(q);
   const a=G.ans;
   return `<div class="games">${back}<div class="gq"><small>${G.i+1} de ${G.qs.length} · ${G.s} punts${G.m==="quiz"?" · "+esc(q[4]==="pre"?"Escalfament":(all.find(x=>x.id===q[4])||{}).n||""):""}</small><h3>${esc(title)}</h3>${extra}
   <div class="opts">${opts.map((o,k)=>`<button class="opt${a!=null?(k===ok?" ok":k===a?" ko":""):""}" data-gans="${k}" ${a!=null?"disabled":""}>${esc(o)}</button>`).join("")}</div>
   ${a!=null?`<p class="gx"><b>${a===ok?"Correcte!":"No!"}</b> ${esc(expl)}</p><div class="acts"><button class="btn play" data-gnext="1">${G.i+1<G.qs.length?"Següent":"Veure el resultat"}</button></div>`:""}</div></div>`}
 function gClick(b){
-  if(b.dataset.g){gStart(b.dataset.g,!!b.dataset.gall);return true}
+  if(b.dataset.gmode){st.gmode=b.dataset.gmode;save();G=null;render();return true}
+  if(b.dataset.wadj){const D=duelSt();const[k,d]=b.dataset.wadj.split(",").map(Number);D.w[k]=Math.max(0,D.w[k]+d);save();render();return true}
+  if(b.dataset.wreset){const D=duelSt();D.w=[0,0];D.e=0;save();render();return true}
+  if(b.dataset.g){gStart(b.dataset.g,!!b.dataset.gall);if(G&&st.gmode==="duel"&&G.m!=="who"){G.duel=true;G.sc=[0,0];G.ph="a";G.picks=[null,null];render()}return true}
   if(b.dataset.gback){G=null;render();return true}
   if(b.dataset.gsay){speak(b.dataset.gsay,b.dataset.gsay,"hu",true);return true}
+  if(b.dataset.gph){G.ph=b.dataset.gph;render();window.scrollTo(0,0);return true}
+  if(b.dataset.dans!=null&&G&&G.duel){const k=+b.dataset.dans;if(G.ph==="a"){G.picks[0]=k;G.ph="pass"}else if(G.ph==="b"){G.picks[1]=k;const ok=qInfo(G.qs[G.i]).ok;G.picks.forEach((p,j)=>{if(p===ok)G.sc[j]++});G.ph="rev"}render();window.scrollTo(0,0);return true}
   if(b.dataset.gans!=null&&G&&G.ans==null){G.ans=+b.dataset.gans;const q=G.qs[G.i];const ok=G.m==="quiz"?q[2]:G.m==="tf"?(q[1]?0:1):q[2];if(G.ans===ok)G.s++;render();return true}
-  if(b.dataset.gnext){G.i++;G.ans=null;if(G.m!=="who"&&G.i>=G.qs.length){st.best=st.best||{};st.best[G.m]=Math.max(st.best[G.m]||0,G.s);save()}render();return true}
+  if(b.dataset.gnext){
+    if(G.duel){G.i++;G.picks=[null,null];G.ph="a";if(G.i>=G.qs.length){const D=duelSt();const[a,c]=G.sc;if(a===c)D.e++;else D.w[a>c?0:1]++;save()}render();window.scrollTo(0,0);return true}
+    G.i++;G.ans=null;if(G.m!=="who"&&G.i>=G.qs.length){st.best=st.best||{};st.best[G.m]=Math.max(st.best[G.m]||0,G.s);save()}render();return true}
   return false}
 
 
@@ -830,7 +864,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{if(e.target.id==="atstop"&&e.target.value){const[x,y]=e.target.value.split(",").map(Number);placeMe(x,y,true);$("mcard").classList.remove("on")}});
 document.addEventListener("paste",e=>{if(e.target.id==="llin")setTimeout(()=>fromLL(e.target.value),0)});
 document.addEventListener("change",e=>{if(e.target.id==="vsel"){st.voice=e.target.value;save()}if(e.target.id==="vrate"){st.vrate=e.target.value;save()}});
-document.addEventListener("input",e=>{if(e.target.id==="ceur")conv("eur");if(e.target.id==="chuf")conv("huf")});
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.pname!=null){const D=duelSt();D.n[+e.target.dataset.pname]=e.target.value.trim()||("Jugador "+(+e.target.dataset.pname+1));save();return}if(e.target.id==="ceur")conv("eur");if(e.target.id==="chuf")conv("huf")});
 document.addEventListener("change",e=>{const rp=e.target.closest("[data-rep]");if(rp){st.rep=st.rep||{};st.rep[rp.dataset.rep]=rp.checked;save();const y=window.scrollY;render();window.scrollTo(0,y);return}
 const c=e.target.closest("[data-chk]");if(c){st.chk[c.dataset.chk]=c.checked;save()}});
 tabs();render();conv("eur");setInterval(()=>{if(cur==="inici")nowBox()},60000);
