@@ -301,6 +301,7 @@ body.mapmode .mapbox{border-radius:0!important;box-shadow:none!important;border:
 .mcard{left:8px!important;right:8px!important;bottom:8px!important;z-index:4}
 body.mapmode .labs{display:none!important}
 .pin:focus:not(:focus-visible){outline:none}
+.mehalo{animation:mepulse 2s ease-in-out infinite;transform-origin:center}@keyframes mepulse{0%,100%{opacity:.16}50%{opacity:.32}}
 </style>
 <main>
   <div class="now" id="now"></div>
@@ -684,13 +685,15 @@ function showStop(key,openSteps){const[d,i]=key.split(",");const s=itemOf(d,i);i
 function nextStop(){const d=DAYS.find(x=>x.date===today)||DAYS.find(x=>x.id===(st.mday&&st.mday!=="all"?st.mday:"ds"));const n=new Date();const m=(n.getHours()<5?n.getHours()+24:n.getHours())*60+n.getMinutes();
   return d.items.find(s=>s.map&&mins(s.t)>m&&d.date===today)||d.items.find(s=>s.map)}
 function mkMe(x,y){lastXY=[x,y];const M=$("me");M.innerHTML="";const g=svgEl("g",{class:"mepin","data-x":x,"data-y":y});
-  const c=svgEl("g",{id:"cone",style:"display:none"});c.appendChild(svgEl("path",{d:"M0 0L-22 -70A74 74 0 0 1 22 -70Z",fill:"#1a73e8",opacity:.28}));c.appendChild(svgEl("path",{d:"M0 -14L-7 -4L7 -4Z",fill:"#1a73e8"}));g.appendChild(c);
-  g.appendChild(svgEl("circle",{r:18,fill:"#1a73e8",opacity:.2}));g.appendChild(svgEl("circle",{r:8,fill:"#1a73e8",stroke:"#fff","stroke-width":3}));M.appendChild(g);if(comp.h!=null)drawHeading()}
+  g.appendChild(svgEl("circle",{r:24,fill:"#1a73e8",opacity:.16,class:"mehalo"}));
+  const c=svgEl("g",{id:"cone",style:"display:none"});c.appendChild(svgEl("path",{d:"M0 0L-26 -62A68 68 0 0 1 26 -62Z",fill:"#1a73e8",opacity:.18}));
+  c.appendChild(svgEl("path",{d:"M0 -19L13 13L0 6L-13 13Z",fill:"#1a73e8",stroke:"#fff","stroke-width":3.5,"stroke-linejoin":"round"}));g.appendChild(c);
+  g.appendChild(svgEl("circle",{r:9,fill:"#1a73e8",stroke:"#fff","stroke-width":3.5,id:"medot"}));M.appendChild(g);if(comp.h!=null)drawHeading()}
 const LANDS=[["Parlament",47.5071,19.0457],["Palau Reial (Castell de Buda)",47.4962,19.0396],["Església de Maties",47.5020,19.0344],["Bastió dels Pescadors",47.50231,19.03481],["Pont de les Cadenes",47.49885,19.04600],["Basílica de Sant Esteve",47.50078,19.05401],["Estàtua de la Llibertat (Gellért)",47.4870,19.0473],["Pont de la Llibertat",47.4859,19.0553],["Pont Elisabet",47.4906,19.0487],["Mercat Central",47.48660,19.05887],["Vörösmarty tér",47.49668,19.05033],["Òpera",47.50285,19.05817],["Gran Sinagoga",47.4957,19.0607],["Plaça dels Herois",47.51488,19.07773],["Balneari Széchenyi",47.51843,19.08225],["Allotjament (Váci u. 79)",47.48846,19.05674]];
 const pj=(la,lo)=>[(lo-19.026)*Math.cos(47.5*Math.PI/180)*55500,(47.523-la)*55500];
 let comp={on:false,h:null,raf:0};
 const DIRS=["nord","nord-est","est","sud-est","sud","sud-oest","oest","nord-oest"];
-function drawHeading(){comp.raf=0;const c=$("cone"),hb=$("hdg");if(!c||comp.h==null)return;c.style.display="";c.setAttribute("transform","rotate("+comp.h.toFixed(1)+")");
+function drawHeading(){comp.raf=0;const c=$("cone"),hb=$("hdg");if(!c||comp.h==null)return;c.style.display="";const md=$("medot");if(md)md.style.display="none";c.setAttribute("transform","rotate("+comp.h.toFixed(1)+")");
   const g=document.querySelector("#me .mepin");if(!g||!hb)return;const x=+g.dataset.x,y=+g.dataset.y;let best=null;
   LANDS.forEach(([n,la,lo])=>{const[p,q]=pj(la,lo);const d=Math.hypot(p-x,q-y)*2;if(d<40||d>4000)return;let b=Math.atan2(p-x,-(q-y))*180/Math.PI;b=(b+360)%360;let diff=Math.abs(((b-comp.h+540)%360)-180);if(diff<18&&(!best||diff*1.5+d/150<best.sc))best={n,d,sc:diff*1.5+d/150}});
   hb.hidden=false;hb.innerHTML=`🧭 Mireu cap al <b>${DIRS[Math.round(((comp.h%360)+360)%360/45)%8]}</b>`+(best?`<br>Al davant: <b>${esc(best.n)}</b> · ${best.d<1000?Math.round(best.d/10)*10+"&nbsp;m":(best.d/1000).toFixed(1)+"&nbsp;km"}`:"");if(!INCLAUDE){const g2=document.querySelector("#me .mepin");if(g2){const lo=19.026+(+g2.dataset.x)/(Math.cos(47.5*Math.PI/180)*55500),la=47.523-(+g2.dataset.y)/55500;hb.innerHTML+=`<br><a href="${ARTURL}${llHash(la,lo)}">📤 A la guia de Claude</a>`}}}
