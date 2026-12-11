@@ -510,14 +510,11 @@ function startCompass(){if(comp.on)return;comp.on=true;
 let watchId=null;
 function placeMe(x,y,manual){mkMe(x,y);
   st.me=manual?{x,y,t:Date.now()}:null;save();const vb=mapState.vb;setVB([x-vb[2]/2,y-vb[3]/2,vb[2],vb[3]])}
-function noLoc(){const nx=nextStop();const dest=nx?nx.map[1]:"Váci utca 79, Budapest";
-  const stops=[];DAYS.forEach(d=>d.items.forEach((s,i)=>{const m=MD.stops.find(p=>p[0]===d.id&&p[1]===i);if(m&&!stops.some(x=>x[2]===m[2]&&x[3]===m[3]))stops.push([s.n,s.id,m[2],m[3]])}));
-  $("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>On sou?</b><small>${INCLAUDE?"L'app de Claude no deixa llegir el GPS. Trieu una manera:":"No s'ha pogut llegir el GPS. Trieu una manera:"}</small>
-  <div class="locopts">${INCLAUDE?`<a class="btn play" href="${GHURL}#getloc">📡 Agafar la ubicació amb el GPS</a>`:""}
-   <a class="btn map" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=walking">🧭 Google Maps amb el GPS</a>
-   <button class="btn" data-mark="1">👆 Toco el mapa on sóc</button>
-   <label class="lsel"><span>📍 Sóc a…</span><select id="atstop"><option value="">Trieu una parada</option>${stops.map(s=>`<option value="${s[2]},${s[3]}">${esc(s[0])}</option>`).join("")}</select></label>
-   <details><summary>📋 Enganxar coordenades de Google Maps</summary><p class="sub">A Google Maps, mantingueu premut el punt blau o el lloc on sou: a dalt surten uns números com «47.4966, 19.0503». Copieu-los i enganxeu-los aquí.</p><div class="cin"><input id="llin" inputmode="decimal" placeholder="47.4966, 19.0503" aria-label="Coordenades"><button data-llgo="1" aria-label="Situa">➤</button></div></details>
+function noLoc(){const nx=nextStop();const dest=nx?nx.map[1]:"Váci utca 79, Budapest";const nm=nx?nx.n:"l'allotjament";
+  $("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>On sou?</b>
+  <div class="locopts">
+   ${INCLAUDE?`<a class="btn play" href="${GHURL}#getloc">📡 Situar-me al mapa amb el GPS</a>`:`<button class="btn play" id="zme2">📡 Tornar-ho a provar amb el GPS</button>`}
+   <a class="btn map" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=walking">🧭 Com arribar a ${esc(nm)} (Google Maps)</a>
   </div>`;
   $("mcard").classList.add("on")}
 function fromLL(txt){const m=String(txt).match(/(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)/);if(!m)return false;const la=+m[1],lo=+m[2];
@@ -753,7 +750,7 @@ document.addEventListener("click",e=>{
   if(b.id==="zin"){const r=mapState.svg.getBoundingClientRect();zoomAt(1/1.5,r.left+r.width/2,r.top+r.height/2);return}
   if(b.id==="zout"){const r=mapState.svg.getBoundingClientRect();zoomAt(1.5,r.left+r.width/2,r.top+r.height/2);return}
   if(b.id==="zfit"){mapState.fit();return}
-  if(b.id==="zme"){startCompass();locate();return}
+  if(b.id==="zme"||b.id==="zme2"){startCompass();locate();return}
   if(b.dataset.llgo){if(!fromLL($("llin").value)){$("llin").setCustomValidity("x");$("llin").value="";$("llin").placeholder="Format: 47.4966, 19.0503"}return}
   if(b.dataset.mark){startCompass();mapState.marking=true;$("msvg").classList.add("marking");$("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>Toqueu el mapa on sou</b><small>Podeu fer zoom abans. Mireu el nom del carrer o la parada més propera.</small>`;return}
   if(b.dataset.day){cur=b.dataset.day;tabs();render();window.scrollTo(0,0);return}
