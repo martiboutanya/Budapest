@@ -134,6 +134,7 @@ div.opt{display:block}
 .game{min-height:150px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
 .game span{font-size:32px}.game b{font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.15}.game small{color:var(--mute);font-size:13px}.game em{font-style:normal;color:var(--green);font-weight:700;font-size:13px;margin-top:auto}
 .gq{background:var(--card);border-radius:16px;padding:16px;margin-top:10px}.gq small{color:var(--mute)}.gq h3{font-size:22px;margin:6px 0 12px}
+.timer{position:relative;height:22px;background:var(--line,#e8e1d6);border-radius:11px;overflow:hidden;margin:6px 0 4px}.timer .tb{position:absolute;inset:0 auto 0 0;background:#2e7d32;border-radius:11px;transition:width .2s linear}.timer .tb.low{background:#c8102e}.timer span{position:absolute;right:10px;top:1px;font-weight:700;font-size:14px}.goldtag{display:inline-block;background:#f2b700;color:#3a2a00;font-weight:700;border-radius:10px;padding:3px 10px;margin:4px 0}.gq.isgold{box-shadow:0 0 0 3px #f2b700!important}.gmap{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:4px 0 10px}.lb .pl{display:flex;justify-content:space-between;align-items:center}.lbn{font-weight:700}.lbs{color:var(--mute);font-size:14px}.champ{font-weight:700;font-size:17px;text-align:center;margin:8px 0 2px}
 .dlist{margin:8px 0 4px;padding-left:22px;text-align:left}.dl{margin:0 0 10px;line-height:1.35}.dl small{display:block;color:var(--mute)}.dphrase{font-size:17px;margin:10px 4px}.turnname.p0{color:#c8102e!important}.turnname.p1{color:var(--blue)!important}
 .gq.done{text-align:center}.gq.done h3{font-size:40px;color:var(--red)}
 .opts{display:grid;gap:8px;margin-top:8px}
@@ -944,18 +945,48 @@ function freshQuiz(n){st.used=st.used||{};const u=st.used.quiz=st.used.quiz||[];
   pick=pick.concat(fresh("pre",PRE,n-pick.length));
   pick.forEach(q=>{if(!u.includes(q[0]))u.push(q[0])});save();return shuf(pick)}
 function huQ(list){return list.map(([w,t])=>{const opts=shuf([t,...shuf(HU.filter(x=>x[1]!==t)).slice(0,3).map(x=>x[1])]);return[w,opts,opts.indexOf(t)]})}
+/* "On som?": a map crop around a place, guess which one */
+function mapPlaces(){const seen=new Set(),out=[];MD.stops.forEach(s=>{const it=all.find(x=>x.id===s[0]+s[1]);if(!it)return;const nm=it.n.replace(/ i .*/,"").replace(/ \(.*\)/,"");if(seen.has(nm)||out.some(o=>Math.hypot(o[2]-s[2],o[3]-s[3])<60)||/x\d/.test(it.id)||/Váci utca 79|Tornada|Maletes|Recollir|Aeroport|Metro fins|Bus 100E|Wizz|Ryanair|El Prat/.test(it.n))return;seen.add(nm);out.push([s[0]+s[1],nm,s[2],s[3]])});return out}
+function mapQ(n){const P=mapPlaces();return fresh("map",P,n).map(p=>{const others=shuf(P.filter(x=>x[1]!==p[1])).slice(0,3).map(x=>x[1]);const opts=shuf([p[1],...others]);return[p[0],opts,opts.indexOf(p[1]),p[1],p[2],p[3]]})}
+function mapCrop(x,y){const r=330;const ox=x+(Math.random()-.5)*260,oy=y+(Math.random()-.5)*260;
+  return `<svg class="gmap" viewBox="${ox-r} ${oy-r} ${2*r} ${2*r}" role="img" aria-label="Mapa sense noms"><rect x="-9999" y="-9999" width="30000" height="30000" fill="var(--mapbg)"/><path d="${MD.park||""}" fill="var(--park)"/><path d="${MD.water||""}" fill="var(--water)" fill-rule="evenodd"/><path d="${MD.minor||""}" fill="none" stroke="var(--road)" stroke-width="5" stroke-linecap="round"/><path d="${MD.mid||""}" fill="none" stroke="var(--road)" stroke-width="7" stroke-linecap="round"/><path d="${MD.major||""}" fill="none" stroke="var(--major)" stroke-width="10" stroke-linecap="round"/><polyline points="${MD.m1.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="#f2b700" stroke-width="8" stroke-linecap="round" opacity=".8"/><circle cx="${x}" cy="${y}" r="34" fill="#c8102e" opacity=".18"/><circle cx="${x}" cy="${y}" r="15" fill="#c8102e" stroke="#fff" stroke-width="5"/></svg>`}
+const TSEC=15;let TMR=null;
 function gStart(m,duel){const n=duel?10:(m==="quiz"?8:6);
-  if(m==="quiz")G={m,qs:freshQuiz(n),i:0,s:0,ans:null};
-  if(m==="tf")G={m,qs:fresh("tf",TF,n),i:0,s:0,ans:null};
-  if(m==="hu")G={m,qs:huQ(fresh("hu",HU,n)),i:0,s:0,ans:null};
-  if(duel){G.duel=true;G.sc=[0,0];G.log=[];G.ph="pass"}
+  if(m==="map"&&!GEO){G={m:"wait"};render();loadGeo().then(()=>gStart(m,duel)).catch(()=>{G={m:"err"};render()});return}
+  const qs=m==="quiz"?freshQuiz(n):m==="tf"?fresh("tf",TF,n):m==="hu"?huQ(fresh("hu",HU,n)):mapQ(n);
+  G={m,qs,i:0,sc:[0,0],log:[],duel:!!duel,ph:duel?"pass":"q"};if(!duel)G.tEnd=Date.now()+TSEC*1000;
   render();window.scrollTo(0,0)}
+function gold(i){const n=G.qs.length;return G.duel?i>=n-2:i===n-1}
 function verdict(s,n){const p=s/n;return p===1?"Perfecte! En Turi us nomena magiars d'honor.":p>=.7?"Molt bé! En Turi està orgullós.":p>=.4?"No està malament. En Turi diu que torneu a escoltar els àudios.":"Uf. En Turi s'amaga sota l'ala."}
 function qInfo(q){let title,opts,ok,expl,extra="";
   if(G.m==="quiz"){title=q[0];opts=q[1];ok=q[2];expl=q[3]}
   if(G.m==="tf"){title=q[0];opts=["Veritat","Mentida"];ok=q[1]?0:1;expl=q[2]}
   if(G.m==="hu"){title="Què vol dir «"+q[0]+"»?";opts=q[1];ok=q[2];expl="";extra=`<button class="btn" data-gsay="${esc(q[0])}">▶ Escolta-ho</button>`}
+  if(G.m==="map"){title="On som? 📍";opts=q[1];ok=q[2];expl="";extra=G.crop||""}
   return{title,opts,ok,expl,extra}}
+function answer(k){clearInterval(TMR);const p=G.duel?G.i%2:0;const q=G.qs[G.i];const I=qInfo(q);const hit=k===I.ok;const pts=hit?(gold(G.i)?2:1):0;G.sc[p]+=pts;
+  G.log.push({p,hit,pts,gold:gold(G.i),t:G.m==="map"?"On era el punt del mapa?":I.title,ok:I.opts[I.ok],a:k<0?"⏱ temps esgotat":I.opts[k],x:I.expl});
+  G.i++;G.crop=null;
+  if(G.i>=G.qs.length)finish();else if(G.duel)G.ph="pass";else G.tEnd=Date.now()+TSEC*1000;
+  render();window.scrollTo(0,0)}
+function streaks(p){let bh=0,bm=0,h=0,m=0;G.log.filter(r=>r.p===p).forEach(r=>{if(r.hit){h++;m=0}else{m++;h=0}bh=Math.max(bh,h);bm=Math.max(bm,m)});return[bh,bm]}
+function streakLine(name,p){const[h,m]=streaks(p);const who=name?name+" ":"";
+  if(h>=4)return `🔥 ${who}ha fet una ratxa de ${h} encerts seguits. En Turi està impressionat.`;
+  if(h>=3)return `🔥 Ratxa de ${h} encerts seguits${name?" de "+name:""}!`;
+  if(m>=3)return `🧊 ${who}ha encadenat ${m} errors seguits. En Turi ha mirat cap a una altra banda.`;return ""}
+function finish(){const D=duelSt();if(G.duel){const[a,c]=G.sc;if(a===c)D.e++;else D.w[a>c?0:1]++;G.phrase=duelPhrase(a,c);
+    const L=st.lb=st.lb||{p:[0,0],h:[0,0],q:[0,0]};G.log.forEach(r=>{L.p[r.p]+=r.pts;L.q[r.p]++;if(r.hit)L.h[r.p]++})}
+  else{st.best=st.best||{};st.best[G.m]=Math.max(st.best[G.m]||0,G.sc[0])}
+  save()}
+function armTimer(){clearInterval(TMR);if(!G||G.ph!=="q"||G.i>=G.qs.length||!G.tEnd)return;
+  const tick=()=>{const left=Math.max(0,G.tEnd-Date.now());const b=document.getElementById("tbar"),t=document.getElementById("tnum");if(!b){clearInterval(TMR);return}
+    b.style.width=(left/TSEC/10)+"%";b.classList.toggle("low",left<5000);t.textContent=Math.ceil(left/1000);if(left<=0){answer(-1)}};
+  tick();TMR=setInterval(tick,200)}
+function champ(){const L=st.lb;if(!L)return"";const D=duelSt();const end=new Date()>=new Date("2026-12-13T18:30:00");
+  const lead=L.p[0]===L.p[1]?-1:(L.p[0]>L.p[1]?0:1);
+  return `<div class="board lb"><div class="bh"><b>🏆 Classificació del viatge</b><small>${end?"Final!":"Fins diumenge a la tarda"}</small></div>
+  ${[0,1].map(k=>`<div class="pl${lead===k?" lead":""}"><span class="lbn">${esc(D.n[k])}</span><span class="lbs">${L.p[k]} punts · ${L.h[k]}/${L.q[k]} encerts</span></div>`).join("")}
+  ${end?`<p class="champ">${lead<0?"Empat al final del viatge! Haureu de tornar a Budapest per desempatar.":"👑 "+esc(D.n[lead])+", campió del viatge a Budapest!"}</p>`:""}</div>`}
 function duelPhrase(a,b){const D=duelSt();if(a===b)return shuf(["Empat! En Turi no sap a qui donar la medalla, així que se la queda ell.","Empat tècnic. Desempat: qui aguanti més estona dins l'aigua del Széchenyi.","Empat. Esteu fets l'un per l'altre… fins i tot a l'hora de fallar.","Empat! Ningú paga el vi calent. O tots dos, que és millor."])[0];
   const w=D.n[a>b?0:1],l=D.n[a>b?1:0],d=Math.abs(a-b);
   if(d===1)return shuf([`Per un pèl! Guanya ${w}, però ${l} li ha fet suar la cansalada.`,`Guanya ${w} per la mínima. ${l}, la revenja és a un clic.`,`${w} guanya per un punt. Tan just com el Pont de les Cadenes per arribar a l'enterrament.`])[0];
@@ -964,47 +995,42 @@ function duelPhrase(a,b){const D=duelSt();if(a===b)return shuf(["Empat! En Turi 
 function duelSt(){st.duel=st.duel||{n:["Júlia","Martí"],w:[0,0],e:0};if(st.duel.n[0]==="Jugador 1")st.duel.n[0]="Júlia";if(st.duel.n[1]==="Jugador 2")st.duel.n[1]="Martí";return st.duel}
 function gamesHTML(){
   st.best=st.best||{};const D=duelSt();const duel=st.gmode==="duel";
-  if(!G){const card=(id,ic,t,d)=>`<button class="game" data-g="${id}"><span>${ic}</span><b>${t}</b><small>${d}</small>${!duel&&st.best[id]!=null?`<em>Rècord: ${st.best[id]}</em>`:""}</button>`;
+  if(G&&G.m==="wait")return `<div class="games"><div class="gq done"><p>Carregant el mapa…</p></div></div>`;
+  if(G&&G.m==="err")return `<div class="games"><button class="btn" data-gback="1">← Jocs</button><div class="gq done"><p>No s'ha pogut carregar el mapa. Torneu-ho a provar amb connexió.</p></div></div>`;
+  if(!G){const card=(id,ic,t,d)=>`<button class="game" data-g="${id}"><span>${ic}</span><b>${t}</b><small>${d}</small>${!duel&&st.best[id]!=null?`<em>Rècord: ${st.best[id]} punts</em>`:""}</button>`;
     const lead=D.w[0]===D.w[1]?"Empat":"Guanya "+esc(D.n[D.w[0]>D.w[1]?0:1]);
     return `<div class="games"><div class="dsub gmode"><button data-gmode="solo" aria-pressed="${!duel}">👤 Sol<small>Contra en Turi</small></button><button data-gmode="duel" aria-pressed="${duel}">⚔️ Duel<small>Un contra l'altre</small></button></div>
-    ${duel?`<div class="board"><div class="bh"><b>Marcador de rondes</b><small>${lead}${D.e?` · ${D.e} empats`:""}</small></div>
+    ${duel?`${champ()}<div class="board"><div class="bh"><b>Marcador de rondes</b><small>${lead}${D.e?` · ${D.e} empats`:""}</small></div>
       ${[0,1].map(k=>`<div class="pl${D.w[k]>D.w[1-k]?" lead":""}"><input data-pname="${k}" value="${esc(D.n[k])}" aria-label="Nom del jugador ${k+1}" maxlength="16"><span class="w">${D.w[k]}</span><button class="mini" data-wadj="${k},-1" aria-label="Treu una ronda">−</button><button class="mini" data-wadj="${k},1" aria-label="Suma una ronda">+</button></div>`).join("")}
       <div class="acts"><button class="btn" data-wreset="1">Reinicia el marcador</button></div></div>
-      <p class="tip">Per torns i amb preguntes diferents per a cadascú: cap pregunta es repeteix. Al final, la llista amb qui ha encertat què.</p>`:`<p class="tip">Jocs d'en Turi per a la cua, el bus o el sopar.</p>`}
+      <p class="tip">Per torns, 5 preguntes cadascú i totes diferents. ${TSEC} segons per respondre. Les dues últimes són ⭐ d'or i valen doble. No sabreu qui ha encertat fins al final!</p>`:`<p class="tip">${TSEC} segons per pregunta. L'última és ⭐ d'or i val doble. Els resultats, al final.</p>`}
     <div class="ggrid">
-    ${card("quiz","🧠","Què heu vist?",(()=>{const n=seenIds();const k=QUIZ.filter(q=>n.has(q[4])).length;return k?k+" preguntes dels llocs on ja heu estat":"Preguntes d'escalfament: encara no heu visitat res"})())}${card("tf","🦅","Veritat o mentida d'en Turi","En Turi exagera… o no?")}${card("hu","🗣","Hongarès exprés","Què vol dir cada paraula?")}</div></div>`}
-  const back=`<button class="btn" data-gback="1">← Jocs</button>`;
-  if(G.duel){
-    const n=G.qs.length;
-    if(G.i>=n){const [a,b]=G.sc;const win=a===b?-1:(a>b?0:1);
-      const list=G.log.map((r,j)=>`<li class="dl ${r.hit?"hit":"miss"}"><span class="tag p${r.p}">${esc(D.n[r.p])}</span> ${r.hit?"✅":"❌"} <b>${esc(r.t)}</b><small>Resposta: ${esc(r.ok)}${r.hit?"":` · va dir: ${esc(r.a)}`}</small></li>`).join("");
-      return `<div class="games">${back}<div class="gq done"><small>Resultat del duel</small><h3>${a} – ${b}</h3><p class="sub">${esc(D.n[0])} ${a} encerts · ${esc(D.n[1])} ${b} encerts</p><p class="dphrase"><b>${win<0?"":"🏆 "}${esc(G.phrase)}</b></p>
+    ${card("quiz","🧠","Què heu vist?",(()=>{const n=seenIds();const k=QUIZ.filter(q=>n.has(q[4])).length;return k?k+" preguntes dels llocs on ja heu estat":"Preguntes d'escalfament: encara no heu visitat res"})())}${card("map","🗺️","On som?","Endevina el lloc pel mapa")}${card("tf","🦅","Veritat o mentida d'en Turi","En Turi exagera… o no?")}${card("hu","🗣","Hongarès exprés","Què vol dir cada paraula?")}</div></div>`}
+  const back=`<button class="btn" data-gback="1">← Jocs</button>`;const n=G.qs.length;
+  if(G.i>=n){
+    const list=G.log.map(r=>`<li class="dl ${r.hit?"hit":"miss"}">${G.duel?`<span class="tag p${r.p}">${esc(D.n[r.p])}</span> `:""}${r.hit?"✅":"❌"}${r.gold?" ⭐":""} <b>${esc(r.t)}</b><small>Resposta: ${esc(r.ok)}${r.hit?(r.gold?" · +2 punts":""):` · va dir: ${esc(r.a)}`}${r.x?"<br>"+esc(r.x):""}</small></li>`).join("");
+    const again=`<button class="btn play" data-g="${G.m}">${G.duel?"Una altra ronda":"Tornar a jugar"}</button>`;
+    if(G.duel){const[a,b]=G.sc;const win=a===b?-1:(a>b?0:1);const sl=[0,1].map(k=>streakLine(D.n[k],k)).filter(Boolean).map(x=>`<p class="sub">${esc(x)}</p>`).join("");
+      return `<div class="games">${back}<div class="gq done"><small>Resultat del duel</small><h3>${a} – ${b}</h3><p class="sub">${esc(D.n[0])} ${a} punts · ${esc(D.n[1])} ${b} punts</p><p class="dphrase"><b>${win<0?"":"🏆 "}${esc(G.phrase)}</b></p>${sl}
       <p class="sub">Marcador de rondes: ${esc(D.n[0])} ${D.w[0]} – ${D.w[1]} ${esc(D.n[1])}</p></div>
-      <div class="gq"><small>Totes les preguntes</small><ol class="dlist">${list}</ol><div class="acts"><button class="btn play" data-g="${G.m}">Una altra ronda</button></div></div></div>`}
-    const p=G.i%2;const q=G.qs[G.i];const I=qInfo(q);const hdr=`<small>Pregunta ${G.i+1} de ${n} · ${esc(D.n[0])} ${G.sc[0]} – ${G.sc[1]} ${esc(D.n[1])}</small>`;
-    if(G.ph==="pass")return `<div class="games">${back}<div class="gq done">${hdr}<p>Li toca a</p><h3 class="turnname p${p}" style="font-size:34px">${esc(D.n[p])}</h3><p>${G.i?"Passa-li el mòbil! 📱":"Comença el duel! Cada pregunta és diferent per a cadascú."}</p><div class="acts"><button class="btn play" data-gph="q">Sóc ${esc(D.n[p])}, endavant</button></div></div></div>`;
-    const r=G.ph==="rev"?G.log[G.log.length-1]:null;
-    return `<div class="games">${back}<div class="gq">${hdr}<p class="turn p${p}">Torn de <b>${esc(D.n[p])}</b></p><h3>${esc(I.title)}</h3>${I.extra}<div class="opts">${I.opts.map((o,k)=>r?`<div class="opt${k===I.ok?" ok":(k===r.k?" ko":"")}">${esc(o)}</div>`:`<button class="opt" data-dans="${k}">${esc(o)}</button>`).join("")}</div>
-    ${r?`<p class="gx"><b>${r.hit?"Correcte! +1 per a "+esc(D.n[p]):"No! "+esc(D.n[p])+" es queda a zero"}</b>${I.expl?" "+esc(I.expl):""}</p><div class="acts"><button class="btn play" data-gnext="1">${G.i+1<n?"Següent: "+esc(D.n[1-p]):"Veure qui guanya"}</button></div>`:""}</div></div>`}
-  if(G.i>=G.qs.length){const n=G.qs.length;return `<div class="games">${back}<div class="gq done"><small>Resultat</small><h3>${G.s} de ${n}</h3><p>${esc(verdict(G.s,n))}</p><div class="acts"><button class="btn play" data-g="${G.m}">Tornar a jugar</button></div></div></div>`}
-  const q=G.qs[G.i];const {title,opts,ok,expl,extra}=qInfo(q);
-  const a=G.ans;
-  return `<div class="games">${back}<div class="gq"><small>${G.i+1} de ${G.qs.length} · ${G.s} punts${G.m==="quiz"?" · "+esc(q[4]==="pre"?"Escalfament":(all.find(x=>x.id===q[4])||{}).n||""):""}</small><h3>${esc(title)}</h3>${extra}
-  <div class="opts">${opts.map((o,k)=>`<button class="opt${a!=null?(k===ok?" ok":k===a?" ko":""):""}" data-gans="${k}" ${a!=null?"disabled":""}>${esc(o)}</button>`).join("")}</div>
-  ${a!=null?`<p class="gx"><b>${a===ok?"Correcte!":"No!"}</b> ${esc(expl)}</p><div class="acts"><button class="btn play" data-gnext="1">${G.i+1<G.qs.length?"Següent":"Veure el resultat"}</button></div>`:""}</div></div>`}
+      <div class="gq"><small>Totes les preguntes</small><ol class="dlist">${list}</ol><div class="acts">${again}</div></div></div>`}
+    const hits=G.log.filter(r=>r.hit).length,sl=streakLine("",0);
+    return `<div class="games">${back}<div class="gq done"><small>Resultat</small><h3>${G.sc[0]} punts</h3><p class="sub">${hits} de ${n} encerts</p><p>${esc(verdict(hits,n))}</p>${sl?`<p class="sub">${esc(sl)}</p>`:""}</div>
+    <div class="gq"><small>Les respostes</small><ol class="dlist">${list}</ol><div class="acts">${again}</div></div></div>`}
+  const p=G.duel?G.i%2:0;const q=G.qs[G.i];if(G.m==="map"&&!G.crop)G.crop=mapCrop(q[4],q[5]);const I=qInfo(q);
+  const hdr=`<small>Pregunta ${G.i+1} de ${n}${G.duel?` · torn ${Math.floor(G.i/2)+1} de ${n/2}`:""}</small>`;
+  if(G.ph==="pass")return `<div class="games">${back}<div class="gq done">${hdr}<p>Li toca a</p><h3 class="turnname p${p}" style="font-size:34px">${esc(D.n[p])}</h3>${gold(G.i)?`<p class="goldtag">⭐ Pregunta d'or: val doble</p>`:""}<p>${G.i?"Passa-li el mòbil sense mirar! 🙈":"Comença el duel! Teniu "+TSEC+" segons per pregunta."}</p><div class="acts"><button class="btn play" data-gph="q">Sóc ${esc(D.n[p])}, endavant</button></div></div></div>`;
+  setTimeout(armTimer,0);
+  return `<div class="games">${back}<div class="gq${gold(G.i)?" isgold":""}">${hdr}${G.duel?`<p class="turn p${p}">Torn de <b>${esc(D.n[p])}</b></p>`:""}${gold(G.i)?`<p class="goldtag">⭐ Pregunta d'or: val doble</p>`:""}<div class="timer"><div class="tb" id="tbar"></div><span id="tnum">${TSEC}</span></div><h3>${esc(I.title)}</h3>${I.extra}<div class="opts">${I.opts.map((o,k)=>`<button class="opt" data-dans="${k}">${esc(o)}</button>`).join("")}</div></div></div>`}
 function gClick(b){
-  if(b.dataset.gmode){st.gmode=b.dataset.gmode;save();G=null;render();return true}
+  if(b.dataset.gmode){st.gmode=b.dataset.gmode;save();G=null;clearInterval(TMR);render();return true}
   if(b.dataset.wadj){const D=duelSt();const[k,d]=b.dataset.wadj.split(",").map(Number);D.w[k]=Math.max(0,D.w[k]+d);save();render();return true}
   if(b.dataset.wreset){const D=duelSt();D.w=[0,0];D.e=0;save();render();return true}
   if(b.dataset.g){gStart(b.dataset.g,st.gmode==="duel");return true}
-  if(b.dataset.gback){G=null;render();return true}
+  if(b.dataset.gback){G=null;clearInterval(TMR);render();return true}
   if(b.dataset.gsay){speak(b.dataset.gsay,b.dataset.gsay,"hu",true);return true}
-  if(b.dataset.gph){G.ph=b.dataset.gph;render();window.scrollTo(0,0);return true}
-  if(b.dataset.dans!=null&&G&&G.duel&&G.ph==="q"){const k=+b.dataset.dans;const p=G.i%2;const I=qInfo(G.qs[G.i]);const hit=k===I.ok;if(hit)G.sc[p]++;G.log.push({p,k,hit,t:I.title,ok:I.opts[I.ok],a:I.opts[k]});G.ph="rev";render();return true}
-  if(b.dataset.gans!=null&&G&&G.ans==null){G.ans=+b.dataset.gans;const q=G.qs[G.i];const ok=G.m==="quiz"?q[2]:G.m==="tf"?(q[1]?0:1):q[2];if(G.ans===ok)G.s++;render();return true}
-  if(b.dataset.gnext){
-    if(G.duel){G.i++;G.ph="pass";if(G.i>=G.qs.length){const D=duelSt();const[a,c]=G.sc;if(a===c)D.e++;else D.w[a>c?0:1]++;G.phrase=duelPhrase(a,c);save()}render();window.scrollTo(0,0);return true}
-    G.i++;G.ans=null;if(G.m!=="who"&&G.i>=G.qs.length){st.best=st.best||{};st.best[G.m]=Math.max(st.best[G.m]||0,G.s);save()}render();return true}
+  if(b.dataset.gph){G.ph="q";G.tEnd=Date.now()+TSEC*1000;render();window.scrollTo(0,0);return true}
+  if(b.dataset.dans!=null&&G&&G.ph==="q"&&G.i<G.qs.length){answer(+b.dataset.dans);return true}
   return false}
 
 
