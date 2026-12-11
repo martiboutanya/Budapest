@@ -184,6 +184,12 @@ details.pas ol{margin:2px 0 6px;padding-left:20px;font-size:14.5px;color:var(--i
 .rlist li.past{color:var(--mute);border-left-color:var(--green)}.rlist li.past i{background:var(--green);border-color:var(--green)}
 .rlist li.cur{font-weight:800}.rlist li.cur i{background:#1a73e8;border-color:#1a73e8;box-shadow:0 0 0 5px color-mix(in srgb,#1a73e8 25%,transparent)}
 .rlist li.end span{color:#c8102e;font-weight:800}.rlist li.end i{border-color:#c8102e}.rlist small{color:var(--mute);font-weight:400;font-size:12px;margin-left:4px}
+.ln{min-width:48px;font-size:17px!important;padding:5px 10px!important;border-radius:9px!important}
+.lnb{border:0;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);min-height:38px}.lnb span{font-size:12px}
+.lst{margin:2px 0 8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:var(--shadow)}
+.lhd{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);flex-wrap:wrap}.lhd b{font-family:Fraunces,Georgia,serif;font-size:18px;white-space:nowrap;color:var(--ink)!important}.lst b{color:var(--ink)!important}.lst .lpos b{color:#1a73e8!important}.lhd .x{margin-left:auto;width:40px;height:40px;border:0;background:none;color:var(--ink);font-size:18px;border-radius:50%}
+.lpos{margin:2px 0 8px;font-size:14px;background:color-mix(in srgb,#1a73e8 12%,transparent);border-radius:10px;padding:6px 10px}.lpos.off{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--mute)}
+.lst .rlist li.first span{font-weight:700}
 .btn.sm{min-height:38px;font-size:13.5px;padding:5px 12px}
 .mhow{max-height:26vh;overflow-y:auto;margin:4px 0}
 .mcard .acts .btn{min-height:40px;padding:6px 12px;font-size:14px}
@@ -574,7 +580,7 @@ function showStop(key,openSteps){const[d,i]=key.split(",");const s=itemOf(d,i);i
   $("mcard").classList.add("on");liveStep()}
 function nextStop(){const d=DAYS.find(x=>x.date===today)||DAYS.find(x=>x.id===(st.mday&&st.mday!=="all"?st.mday:"ds"));const n=new Date();const m=(n.getHours()<5?n.getHours()+24:n.getHours())*60+n.getMinutes();
   return d.items.find(s=>s.map&&mins(s.t)>m&&d.date===today)||d.items.find(s=>s.map)}
-function mkMe(x,y){const M=$("me");M.innerHTML="";const g=svgEl("g",{class:"mepin","data-x":x,"data-y":y});
+function mkMe(x,y){lastXY=[x,y];const M=$("me");M.innerHTML="";const g=svgEl("g",{class:"mepin","data-x":x,"data-y":y});
   const c=svgEl("g",{id:"cone",style:"display:none"});c.appendChild(svgEl("path",{d:"M0 0L-22 -70A74 74 0 0 1 22 -70Z",fill:"#1a73e8",opacity:.28}));c.appendChild(svgEl("path",{d:"M0 -14L-7 -4L7 -4Z",fill:"#1a73e8"}));g.appendChild(c);
   g.appendChild(svgEl("circle",{r:18,fill:"#1a73e8",opacity:.2}));g.appendChild(svgEl("circle",{r:8,fill:"#1a73e8",stroke:"#fff","stroke-width":3}));M.appendChild(g);if(comp.h!=null)drawHeading()}
 const LANDS=[["Parlament",47.5071,19.0457],["Palau Reial (Castell de Buda)",47.4962,19.0396],["Església de Maties",47.5020,19.0344],["Bastió dels Pescadors",47.50231,19.03481],["Pont de les Cadenes",47.49885,19.04600],["Basílica de Sant Esteve",47.50078,19.05401],["Estàtua de la Llibertat (Gellért)",47.4870,19.0473],["Pont de la Llibertat",47.4859,19.0553],["Pont Elisabet",47.4906,19.0487],["Mercat Central",47.48660,19.05887],["Vörösmarty tér",47.49668,19.05033],["Òpera",47.50285,19.05817],["Gran Sinagoga",47.4957,19.0607],["Plaça dels Herois",47.51488,19.07773],["Balneari Széchenyi",47.51843,19.08225],["Allotjament (Váci u. 79)",47.48846,19.05674]];
@@ -610,7 +616,7 @@ function gotFix(la,lo){if(lo<19.026||lo>19.092||la<47.482||la>47.523){$("mcard")
   const[x,y]=pj(la,lo);mkMe(x,y);st.me=null;save();setTimeout(liveStep,0);if(mapState.legFocus){}else if(mapState.focus){fitBoth(mapState.focus,[x,y])}else{const r=mapState.svg.getBoundingClientRect(),w=700,hh=w*r.height/Math.max(1,r.width);setVB([x-w/2,y-hh/2,w,hh]);$("mcard").classList.remove("on")}
   if(!INCLAUDE&&mapState.ret){mapState.ret=false;$("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>Us he trobat!</b><div class="acts"><a class="btn play" href="${ARTURL}${llHash(la,lo)}">↩ Tornar a la guia de Claude amb la ubicació</a></div>`;$("mcard").classList.add("on")}
   const hb=$("hdg");if(hb&&comp.h==null){hb.hidden=false;hb.innerHTML=`📍 <b>Sou aquí</b>. Gireu el mòbil per veure cap on mireu.`+(INCLAUDE?"":` <a href="${ARTURL}${llHash(la,lo)}">📤 A la guia de Claude</a>`);setTimeout(()=>{if(comp.h==null&&$("hdg"))$("hdg").hidden=true},6000)}
-  if(watchId==null)try{watchId=navigator.geolocation.watchPosition(q=>{const g=document.querySelector("#me .mepin");if(!g)return;const[x2,y2]=pj(q.coords.latitude,q.coords.longitude);g.dataset.x=x2;g.dataset.y=y2;
+  if(watchId==null)try{watchId=navigator.geolocation.watchPosition(q=>{const[x2,y2]=pj(q.coords.latitude,q.coords.longitude);lastXY=[x2,y2];const g=document.querySelector("#me .mepin");if(!g)return;g.dataset.x=x2;g.dataset.y=y2;
     if(q.coords.heading!=null&&!isNaN(q.coords.heading)&&q.coords.speed>0.5&&!comp.live)comp.h=q.coords.heading;
     const vb=mapState.vb;if(!mapState.focus&&(!mapState.panAt||Date.now()-mapState.panAt>15000))setVB([x2-vb[2]/2,y2-vb[3]/2,vb[2],vb[3]]);else setVB(vb);if(comp.h!=null)drawHeading();liveStep()},()=>{},{enableHighAccuracy:true,maximumAge:3000})}catch(e){}}
 function locate(silent){
@@ -831,17 +837,31 @@ function fitBoth(a,b){const r=mapState.svg.getBoundingClientRect(),pad=140;let x
   let w=Math.max(500,x1-x0),hh=Math.max(w*r.height/Math.max(1,r.width),y1-y0);w=Math.max(w,hh*r.width/Math.max(1,r.height));const cx=(x0+x1)/2,cy=(y0+y1)/2;setVB([cx-w/2,cy-hh/2,w,hh])}
 const LC={M1:["#f2b700","#1b1d1c"],M3:["#0072bc","#fff"],"2":["#e2007a","#fff"],"100E":["#2e7d32","#fff"],"16":["#0b5fa5","#fff"]};
 const TR={
-dv2:[{l:"100E",from:"Aeroport, Terminal 2",to:"Kálvin tér",dir:"Deák Ferenc tér",n:"1a parada · uns 40 min"}],
+dv2:[{l:"100E",from:"Aeroport, Terminal 2",to:"Kálvin tér",dir:"Deák Ferenc tér",n:"1a parada · uns 40 min",st:["Aeroport, Terminal 2","Kálvin tér"]}],
 dg1:[{w:0},{l:"M3",from:"Kálvin tér",to:"Deák Ferenc tér",dir:"Újpest-központ",n:"2 parades",st:["Kálvin tér","Ferenciek tere","Deák Ferenc tér"]},{l:"M1",from:"Deák Ferenc tér",to:"Széchenyi fürdő",dir:"Mexikói út",n:"8 parades",st:["Deák Ferenc tér","Bajcsy-Zsilinszky út","Opera","Oktogon","Vörösmarty utca","Kodály körönd","Bajza utca","Hősök tere","Széchenyi fürdő"]}],
 dg6:[{w:0},{l:"M1",from:"Hősök tere",to:"Opera",dir:"Vörösmarty tér",n:"5 parades",st:["Hősök tere","Bajza utca","Kodály körönd","Vörösmarty utca","Oktogon","Opera"]},{w:1}],
 dg8:[{l:"2",from:"Kossuth Lajos tér",to:"Vigadó tér",dir:"Közvágóhíd",n:"2 parades",st:["Kossuth Lajos tér","Széchenyi István tér","Vigadó tér"]}],
-dg11:[{w:0},{l:"100E",from:"Kálvin tér (Múzeum körút)",to:"Aeroport, Terminal 2",dir:"Repülőtér",n:"uns 40 min"}],
+dg11:[{w:0},{l:"100E",from:"Kálvin tér (Múzeum körút)",to:"Aeroport, Terminal 2",dir:"Repülőtér",n:"uns 40 min, sense parades entremig",st:["Kálvin tér","Aeroport, Terminal 2"]}],
 ds5:[{w:0},{alt:1,l:"16",from:"Dísz tér",to:"Széchenyi István tér",dir:"Deák Ferenc tér",n:"si no voleu baixar a peu"}],
 ds9:[{w:0},{alt:1,l:"M1",from:"Vörösmarty tér",to:"Deák Ferenc tér",dir:"Mexikói út",n:"1 parada, i després 10 min a peu",st:["Vörösmarty tér","Deák Ferenc tér"]}],
 dg10:[{w:0},{alt:1,l:"2",from:"Vigadó tér",to:"Fővám tér",dir:"Közvágóhíd",n:"2 parades, i després 3 min a peu",st:["Vigadó tér","Március 15. tér","Fővám tér"]}]};
 function legPlan(id){return TR[id]||((MD.legs||{})[id]?[{w:0}]:[])}
 const lnB=(l)=>{const c=LC[l]||["#555","#fff"];return `<span class="ln" style="background:${c[0]};color:${c[1]}">${esc(l==="2"?"Tram 2":l==="16"?"Bus 16":l)}</span>`};
-function rideHTML(t,id,k){return `<div class="ride${t.alt?" alt":""}">${t.alt?"<em>Alternativa:</em> ":""}${lnB(t.l)} <span><b>${esc(t.from)}</b> → <b>${esc(t.to)}</b><small>Direcció ${esc(t.dir)} · ${esc(t.n)}</small>${t.st&&id?`<button class="rbtn" data-ride="${id}:${k}">🚇 Avisa'm on baixar</button>`:""}</span></div>`}
+function rideHTML(t,id,k){const c=LC[t.l]||["#555","#fff"];const lab=t.l==="2"?"Tram 2":t.l==="16"?"Bus 16":t.l;
+  const badge=t.st&&id?`<button class="ln lnb" style="background:${c[0]};color:${c[1]}" data-lst="${id}:${k}" aria-expanded="false" aria-controls="lst-${id}-${k}" aria-label="Parades de la línia ${esc(lab)}">${esc(lab)} <span aria-hidden="true">▾</span></button>`:lnB(t.l);
+  return `<div class="ride${t.alt?" alt":""}">${t.alt?"<em>Alternativa:</em> ":""}${badge} <span><b>${esc(t.from)}</b> → <b>${esc(t.to)}</b><small>Direcció ${esc(t.dir)} · ${esc(t.n)}</small>${t.st&&id&&t.st.length>2?`<button class="rbtn" data-ride="${id}:${k}">🚇 Avisa'm on baixar</button>`:""}</span></div>${t.st&&id?`<div class="lst" id="lst-${id}-${k}" hidden></div>`:""}`}
+let lastXY=null;
+function stXY(line,name){if(line==="100E")return /Kálvin/.test(name)?MD.b100[0]:null;const arr=line==="M1"?MD.m1:line==="M3"?MD.m3:line==="2"?MD.t2:null;if(!arr)return null;
+  let e=arr.find(a=>a[2]===name);if(!e){const p=name.split(" ").slice(0,2).join(" ");e=arr.find(a=>a[2].startsWith(p))}if(!e){const p=name.split(" ")[0];const m=arr.filter(a=>a[2].startsWith(p));if(m.length===1)e=m[0]}return e?[e[0],e[1]]:null}
+function lstHTML(key){const[id,k]=key.split(":");const t=legPlan(id)[+k];if(!t)return "";const n=t.st.length-1;
+  let near=-1,nd=1e9;if(lastXY)t.st.forEach((s,j)=>{const q=stXY(t.l,s);if(q){const d=Math.hypot(q[0]-lastXY[0],q[1]-lastXY[1])*2;if(d<nd){nd=d;near=j}}});
+  const pos=lastXY?(near>=0&&nd<700?`<p class="lpos">📍 Sou a prop de <b>${esc(t.st[near])}</b> (${Math.round(nd/10)*10} m)${near<n?` · queden ${n-near} parades`:""}</p>`:`<p class="lpos off">📍 Ara sou lluny d'aquesta línia${near>=0?` (${(nd/1000).toFixed(1).replace(".",",")} km de ${esc(t.st[near])})`:""}</p>`):`<p class="lpos off">${INCLAUDE?"📍 Situeu-vos amb el GPS al mapa per veure on sou.":"📍 Buscant on sou…"}</p>`;
+  return `<div class="lhd"><b>${esc(t.l==="2"?"Tramvia 2":t.l==="16"?"Bus 16":t.l==="100E"?"Bus 100E":"Metro "+t.l)}</b> · direcció ${esc(t.dir)}<button class="x" data-lclose="${key}" aria-label="Tanca la llista de parades">✕</button></div>${pos}
+  <ol class="rlist">${t.st.map((s,j)=>`<li class="${j===near&&nd<700?"cur":(near>=0&&nd<700&&j<near?"past":"")}${j===n?" end":""}${j===0?" first":""}"><i></i><span>${esc(s)}</span>${j===0?" <small>pugeu</small>":""}${j===n?" <small>baixeu</small>":""}${j===near&&nd<700?" <small>sou aquí</small>":""}</li>`).join("")}</ol>`}
+function lstToggle(key,force){const[id,k]=key.split(":");const el=document.getElementById("lst-"+id+"-"+k);const btn=document.querySelector(`[data-lst="${key}"]`);if(!el)return;
+  const open=force!=null?force:el.hidden;el.hidden=!open;if(btn)btn.setAttribute("aria-expanded",open);if(!open)return;el.innerHTML=lstHTML(key);
+  if(!INCLAUDE&&navigator.geolocation)try{navigator.geolocation.getCurrentPosition(p=>{lastXY=pj(p.coords.latitude,p.coords.longitude);if(!el.hidden)el.innerHTML=lstHTML(key)},()=>{if(!el.hidden){const q=el.querySelector(".lpos");if(q)q.textContent="📍 No s'ha pogut llegir el GPS."}},{timeout:9000,enableHighAccuracy:true,maximumAge:20000})}catch(e){}}
+
 function stepsHTML(id,open,btn){const plan=legPlan(id);if(!plan.length)return "";const L=(MD.legs||{})[id]||[];
   const walkM=L.reduce((a,p)=>a+p.m,0);const rides=plan.filter(t=>t.l&&!t.alt);
   let list="";plan.forEach(t=>{if(t.w!=null&&L[t.w])list+=L[t.w].s.map(([x,d],n)=>`<li data-p="${t.w}" data-i="${n}">${esc(x)}${d?` <small>${d} m</small>`:""}</li>`).join("");else if(t.l&&!t.alt)list+=`<li class="rl">${lnB(t.l)} De <b>${esc(t.from)}</b> a <b>${esc(t.to)}</b>, direcció ${esc(t.dir)} (${esc(t.n)})</li>`});
@@ -857,7 +877,10 @@ function lineBadges(){const S=$("sta");if(!S)return;const add=(x,y,l)=>{const c=
   {const f=MD.fun[1];const g=svgEl("g",{"data-x":f[0]-75,"data-y":f[1]+5,class:"sc lb","data-line":"fun"});g.appendChild(svgEl("rect",{x:-24,y:-10,width:48,height:20,rx:5,fill:"#6a4c93",stroke:"#fff","stroke-width":2}));const t=svgEl("text",{y:5,"text-anchor":"middle",fill:"#fff",class:"lbt"});t.textContent="Sikló";g.appendChild(t);S.appendChild(g)}
   MD.t2.forEach(([x,y,n])=>{const g=svgEl("g",{"data-x":x,"data-y":y,class:"sc","data-line":"2"});g.appendChild(svgEl("circle",{r:4,fill:"#fff",stroke:"#e2007a","stroke-width":2.5}));const t=svgEl("text",{x:7,y:4,class:"stl"});t.textContent=n;g.appendChild(t);S.appendChild(g)})}
 function hlLeg(id){const H=$("hl");if(!H)return;H.innerHTML="";((MD.legs||{})[id]||[]).forEach(p=>{H.appendChild(svgEl("path",{d:p.p,fill:"none",stroke:"#fff","stroke-width":11,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.9}));H.appendChild(svgEl("path",{d:p.p,fill:"none",stroke:"#c8102e","stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round"}))})}
-const bgoLink=()=>{const ua=navigator.userAgent||"";if(/android/i.test(ua))return "intent://#Intent;package=hu.bkk.futar;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=hu.bkk.futar")+";end";if(/iphone|ipad|ipod/i.test(ua))return "https://apps.apple.com/app/id916193835";return "https://bkk.hu/en/tickets-and-passes/budapestgo/"};
+const BGO_PLAY="https://play.google.com/store/apps/details?id=hu.webvalto.bkkfutar",BGO_IOS="https://apps.apple.com/app/id916193835";
+const isAndroid=/android/i.test(navigator.userAgent||""),isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
+const bgoLink=()=>isAndroid?(INCLAUDE?BGO_PLAY:"intent://#Intent;package=hu.webvalto.bkkfutar;S.browser_fallback_url="+encodeURIComponent(BGO_PLAY)+";end"):isIOS?BGO_IOS:"https://bkk.hu/en/tickets-and-passes/budapestgo/";
+const bgoTarget=()=>isAndroid&&!INCLAUDE?"":' target="_blank" rel="noopener"';
 const gm=(o,d,m)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+"&travelmode="+m;
 const $=id=>document.getElementById(id);
 function tabs(){$("tabs").innerHTML=[["inici","Inici"],["map","Mapa"],["jocs","Jocs"],["info","Info"]].map(([id,l])=>`<button role="tab" aria-selected="${id===cur}" data-day="${id}">${l}</button>`).join("")}
@@ -881,7 +904,7 @@ function render(){
     $("checks").innerHTML=CHECKS.map((c,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}" ${st.chk[i]?"checked":""}><span>${esc(c)}</span></label>`).join("");
     $("phrases").innerHTML=PHR.map((p,i)=>`<div class="ph"><div><b>${esc(p[0])}</b><span>${esc(p[1])} · «${esc(p[2])}»</span></div><button data-ph="${i}" aria-label="Escolta ${esc(p[0])}">▶</button></div>`).join("");voiceUI();conv("eur");return}
   const d=DAYS.find(x=>x.id===dsel);
-  $("view").innerHTML=`<div class="dsub" role="group" aria-label="Dia">${DAYS.map(x=>`<button data-dsel="${x.id}" aria-pressed="${x.id===dsel}">${esc(x.tab)}${x.date===today?`<span class="td">AVUI</span>`:""}<small>${x.id==="dv"?"Arribada":x.id==="ds"?"Dia complet":"Tornada"}</small></button>`).join("")}</div><ol class="day">`+d.items.map(s=>`${s.leg?`<li class="leg">${s.leg}${stepsHTML(s.id,false,true)}${s.tk?`<div class="tk"><b>🎫 Quin bitllet?</b> ${esc(s.tk)}</div>`:""}${s.map||s.tk?` <div class="acts">${s.map?`<a class="btn map sm" target="_blank" rel="noopener" href="${gm(...s.map)}">🗺 Google Maps</a>`:""}${s.tk?`<a class="btn bgo" target="_blank" rel="noopener" href="${bgoLink()}">🚇 Obrir BudapestGO</a>`:""}</div>`:""}</li>`:""}
+  $("view").innerHTML=`<div class="dsub" role="group" aria-label="Dia">${DAYS.map(x=>`<button data-dsel="${x.id}" aria-pressed="${x.id===dsel}">${esc(x.tab)}${x.date===today?`<span class="td">AVUI</span>`:""}<small>${x.id==="dv"?"Arribada":x.id==="ds"?"Dia complet":"Tornada"}</small></button>`).join("")}</div><ol class="day">`+d.items.map(s=>`${s.leg?`<li class="leg">${s.leg}${stepsHTML(s.id,false,true)}${s.tk?`<div class="tk"><b>🎫 Quin bitllet?</b> ${esc(s.tk)}</div>`:""}${s.map||s.tk?` <div class="acts">${s.map?`<a class="btn map sm" target="_blank" rel="noopener" href="${gm(...s.map)}">🗺 Google Maps</a>`:""}${s.tk?`<a class="btn bgo"${bgoTarget()} href="${bgoLink()}">🚇 Obrir BudapestGO</a>`:""}</div>`:""}</li>`:""}
    <li class="it ${s.c}${st.done[s.id]?" done":""}" id="s-${s.id}"><div class="t">${esc(s.t)}</div><div>
    <p class="k">${esc(s.k)}</p><h3>${esc(s.n)}</h3><p class="d">${esc(s.d)}</p>
    ${s.tip?`<p class="tip">${s.tip}</p>`:""}
@@ -964,6 +987,8 @@ document.addEventListener("click",e=>{
   if(b.dataset.onmap){focusStop(b.dataset.onmap);return}
   if(b.dataset.pas){focusLeg(b.dataset.pas);return}
   if(b.dataset.ride){rideOpen(b.dataset.ride);return}
+  if(b.dataset.lst){lstToggle(b.dataset.lst);return}
+  if(b.dataset.lclose){lstToggle(b.dataset.lclose,false);return}
   if(b.dataset.rstep){rideStep(+b.dataset.rstep);return}
   if(b.dataset.rclose){rideClose();return}
   if(b.dataset.mday){st.mday=b.dataset.mday;save();render();return}
