@@ -513,7 +513,7 @@ function placeMe(x,y,manual){mkMe(x,y);
 function noLoc(){const nx=nextStop();const dest=nx?nx.map[1]:"Váci utca 79, Budapest";
   const stops=[];DAYS.forEach(d=>d.items.forEach((s,i)=>{const m=MD.stops.find(p=>p[0]===d.id&&p[1]===i);if(m&&!stops.some(x=>x[2]===m[2]&&x[3]===m[3]))stops.push([s.n,s.id,m[2],m[3]])}));
   $("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>On sou?</b><small>${INCLAUDE?"L'app de Claude no deixa llegir el GPS. Trieu una manera:":"No s'ha pogut llegir el GPS. Trieu una manera:"}</small>
-  <div class="locopts">
+  <div class="locopts">${INCLAUDE?`<a class="btn play" href="${GHURL}#getloc">📡 Agafar la ubicació amb el GPS</a>`:""}
    <a class="btn map" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=walking">🧭 Google Maps amb el GPS</a>
    <button class="btn" data-mark="1">👆 Toco el mapa on sóc</button>
    <label class="lsel"><span>📍 Sóc a…</span><select id="atstop"><option value="">Trieu una parada</option>${stops.map(s=>`<option value="${s[2]},${s[3]}">${esc(s[0])}</option>`).join("")}</select></label>
@@ -526,6 +526,7 @@ function fromLL(txt){const m=String(txt).match(/(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d
 function llHash(la,lo){return "#ll-"+Math.round(la*1e5)+"-"+Math.round(lo*1e5)}
 function gotFix(la,lo){if(lo<19.026||lo>19.092||la<47.482||la>47.523){$("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>Sou fora del mapa</b><small>El mapa cobreix el centre de Budapest.</small>`;$("mcard").classList.add("on");return}
   const[x,y]=pj(la,lo);mkMe(x,y);st.me=null;save();const r=mapState.svg.getBoundingClientRect(),w=700,hh=w*r.height/Math.max(1,r.width);setVB([x-w/2,y-hh/2,w,hh]);$("mcard").classList.remove("on");
+  if(!INCLAUDE&&mapState.ret){mapState.ret=false;$("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>Us he trobat!</b><div class="acts"><a class="btn play" href="${ARTURL}${llHash(la,lo)}">↩ Tornar a la guia de Claude amb la ubicació</a></div>`;$("mcard").classList.add("on")}
   const hb=$("hdg");if(hb&&comp.h==null){hb.hidden=false;hb.innerHTML=`📍 <b>Sou aquí</b>. Gireu el mòbil per veure cap on mireu.`+(INCLAUDE?"":` <a href="${ARTURL}${llHash(la,lo)}">📤 A la guia de Claude</a>`)}
   if(watchId==null)try{watchId=navigator.geolocation.watchPosition(q=>{const g=document.querySelector("#me .mepin");if(!g)return;const[x2,y2]=pj(q.coords.latitude,q.coords.longitude);g.dataset.x=x2;g.dataset.y=y2;
     if(q.coords.heading!=null&&!isNaN(q.coords.heading)&&q.coords.speed>0.5&&!comp.live)comp.h=q.coords.heading;
@@ -534,9 +535,10 @@ function locate(){
   if(INCLAUDE)noLoc();else{$("mcard").innerHTML=`<b>Buscant-vos…</b><small>Accepteu el permís d'ubicació si el mòbil el demana.</small>`;$("mcard").classList.add("on")}
   if(!navigator.geolocation){if(!INCLAUDE)noLoc();return}
   try{navigator.geolocation.getCurrentPosition(p=>gotFix(p.coords.latitude,p.coords.longitude),()=>{if(!INCLAUDE)noLoc()},{timeout:10000,enableHighAccuracy:true})}catch(e){if(!INCLAUDE)noLoc()}}
+function getLocHash(){if(location.hash!=="#getloc"||INCLAUDE)return;try{history.replaceState(null,"",location.pathname)}catch(e){}cur="map";tabs();render();setTimeout(()=>{startCompass();locate()},300);mapState&&(mapState.ret=true)}
 function hashLL(){const m=location.hash.match(/^#ll-(\d{6,9})-(\d{6,9})$/);if(!m)return;const la=+m[1]/1e5,lo=+m[2]/1e5;if(lo<19.026||lo>19.092||la<47.482||la>47.523)return;
   const[x,y]=pj(la,lo);st.me={x,y,t:Date.now()};save();cur="map";tabs();render();try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
-addEventListener("hashchange",hashLL);setTimeout(hashLL,0);
+addEventListener("hashchange",()=>{hashLL();getLocHash()});setTimeout(()=>{hashLL();getLocHash()},0);
 function repHTML(){st.rep=st.rep||{};const pts=REPTES.reduce((a,r,i)=>a+(st.rep[i]?r[1]:0),0),max=REPTES.reduce((a,r)=>a+r[1],0);
   const lev=RLEV.filter(l=>pts>=l[0]).pop()[1];
   return `<div class="rep"><div class="score"><b>${pts}</b><span>de ${max} punts</span><p>${esc(lev)}</p><div class="bar"><i style="width:${Math.round(pts/max*100)}%"></i></div></div>
@@ -544,7 +546,7 @@ function repHTML(){st.rep=st.rep||{};const pts=REPTES.reduce((a,r,i)=>a+(st.rep[
   ${REPTES.map((r,i)=>`<label class="chk"><input type="checkbox" data-rep="${i}" ${st.rep[i]?"checked":""}><span>${esc(r[0])} <em>+${r[1]}</em></span></label>`).join("")}</div>`}
 
 
-const INCLAUDE=!!(window.claude&&window.claude.use);const ARTURL="https://claude.ai/artifact/5wgqgHShuqUuPLTxt1rg4y";
+const INCLAUDE=!!(window.claude&&window.claude.use);const GHURL="https://martiboutanya.github.io/Budapest/";const ARTURL="https://claude.ai/artifact/5wgqgHShuqUuPLTxt1rg4y";
 let sampler=null,trDir="toca",trCtl=null,lastTr="",lastLang="ca";
 if(window.claude&&claude.use){claude.use("sample").then(s=>{sampler=s}).catch(()=>{})}
 function trReset(){$("trtextbox").hidden=true;$("trimg").innerHTML="";$("trout").hidden=true;$("tracts").hidden=true;$("trst").textContent="";$("trtxt").value=""}
@@ -652,7 +654,10 @@ function where(){const g=document.querySelector("#me .mepin");if(g){const x=+g.d
   const d=DAYS.find(x=>x.date===today);if(d){const n=new Date(),m=(n.getHours()<5?n.getHours()+24:n.getHours())*60+n.getMinutes();const pv=[...d.items].reverse().find(s=>mins(s.t)<=m);if(pv)return "Segons el pla, ara són a: "+pv.n}return "Ubicació desconeguda"}
 function chatRender(){const M=$("msgs");M.innerHTML="";if(!chatLog.length){const w=document.createElement("div");w.className="msg t";w.textContent="Hola! Sóc en Turi. Pregunta'm el que vulguis: on menjar, com arribar, què vol dir un cartell, o una curiositat del lloc on sou.";M.appendChild(w)}
   chatLog.forEach((m,i)=>{const e=document.createElement("div");e.className="msg "+(m.role==="user"?"u":"t");e.textContent=m.content;if(m.role==="assistant"&&m.content&&!m.pending){const b=document.createElement("button");b.textContent="▶ Escolta";b.dataset.chsay=i;e.appendChild(document.createElement("br"));e.appendChild(b)}M.appendChild(e)});M.scrollTop=M.scrollHeight}
-async function chatAsk(q){q=q.trim();if(!q)return;if(!sampler){chatLog.push({role:"user",content:q},{role:"assistant",content:"Ara mateix no puc respondre: el xat només funciona dins de l'app de Claude amb connexió."});chatRender();return}
+async function chatAsk(q){q=q.trim();if(!q)return;
+  if(!sampler&&!INCLAUDE){const n=new Date();const ctx=TURI+" Respon en 2-5 frases curtes i pràctiques.\n\nAra és "+n.toLocaleString("ca-ES",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+". "+where()+". Allotjament: Váci utca 79. Vol de tornada diumenge 21:55. 1 € ≈ 362 HUF.\nPla del viatge:\n"+planText()+"\n\nPregunta: "+q;
+    chatLog.push({role:"user",content:q},{role:"assistant",content:"T'obro Claude amb la pregunta, el pla i on sou. Només cal enviar-la."});chatRender();window.open("https://claude.ai/new?q="+encodeURIComponent(ctx),"_blank");return}
+  if(!sampler){chatLog.push({role:"user",content:q},{role:"assistant",content:"Ara mateix no puc respondre: el xat només funciona dins de l'app de Claude amb connexió."});chatRender();return}
   if(chatCtl)chatCtl.abort();chatCtl=new AbortController();
   const n=new Date();const ctx=TURI+" Respon en 2-5 frases curtes, pràctiques i concretes per a Budapest. Si no estàs segur d'un horari o preu, digues-ho. No inventis adreces.\n\nAra és "+n.toLocaleString("ca-ES",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+". "+where()+". Allotjament: Váci utca 79. Vol de tornada diumenge 21:55 (Ryanair, sortir cap a l'aeroport a les 19:15). Canvi: 1 € ≈ 362 HUF.\nPla del viatge:\n"+planText();
   chatLog.push({role:"user",content:q});const a={role:"assistant",content:"…",pending:true};chatLog.push(a);chatRender();
@@ -728,7 +733,6 @@ async function speak(text,name,lang,noBird){
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(gClick(b))return;
-  if(b.id==="fab"&&!INCLAUDE){$("chat").classList.add("on");$("msgs").innerHTML=`<div class="msg t">El xat amb en Turi funciona a la guia de Claude.<br><br><a class="btn play" href="${ARTURL}">Obrir la guia de Claude</a></div>`;$("sugg").innerHTML="";return}
   if(b.id==="fab"){$("chat").classList.add("on");$("sugg").innerHTML=SUGG.map(s=>`<button class="chip" data-chq="${esc(s)}">${esc(s)}</button>`).join("");chatRender();setTimeout(()=>$("cq").focus(),80);return}
   if(b.dataset.chclose){$("chat").classList.remove("on");return}
   if(b.dataset.chq){chatAsk(b.dataset.chq);return}
@@ -736,9 +740,10 @@ document.addEventListener("click",e=>{
   if(b.id==="camBtn"){trReset();trOpen();return}
   if(b.dataset.trmode){$("trtextbox").hidden=false;$("trimg").innerHTML="";$("trout").hidden=true;$("tracts").hidden=true;$("trst").textContent="";setTimeout(()=>$("trtxt").focus(),50);return}
   if(b.dataset.trclose){$("tr").classList.remove("on");if(trCtl)trCtl.abort();return}
-  if(b.dataset.shot){$("trtextbox").hidden=true;$("camIn").click();return}
+  if(b.dataset.shot){$("trtextbox").hidden=true;if(!INCLAUDE&&!sampler){window.open("https://translate.google.com/?sl=auto&tl=ca&op=images","_blank");return}$("camIn").click();return}
   if(b.dataset.dir){trDir=b.dataset.dir;document.querySelectorAll("[data-dir]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.dir===trDir));return}
-  if(b.dataset.trtext){const t=$("trtxt").value.trim();if(!t)return;$("trimg").innerHTML="";
+  if(b.dataset.trtext){const t=$("trtxt").value.trim();if(!t)return;
+    if(!INCLAUDE&&!sampler){window.open("https://translate.google.com/?sl="+(trDir==="tohu"?"ca&tl=hu":"auto&tl=ca")+"&text="+encodeURIComponent(t)+"&op=translate","_blank");return}$("trimg").innerHTML="";
     if(trDir==="tohu")trRun(TURI+"\n\nTradueix a l'hongarès aquest text perquè la parella el pugui dir o ensenyar. Dona: 1) la frase en hongarès, 2) com es pronuncia, escrit a la catalana, 3) una nota curta si cal. Text: «"+t+"»",undefined,"ca");
     else trRun(TURI+"\n\nTradueix al català aquest text (sigui de l'idioma que sigui) i, si cal, explica breument què vol dir o què s'ha de fer. Text: «"+t+"»",undefined,"ca");return}
   if(b.dataset.trsay){speak(lastTr,"Traducció",lastLang,true);return}
