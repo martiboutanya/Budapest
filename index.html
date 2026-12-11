@@ -281,6 +281,27 @@ input,select,textarea{font-size:16px}
 .top .flag{margin:0 calc(-1*max(4vw,12px))!important}
 @media(max-width:340px){.cam span{display:none!important}.cam{padding:0 10px!important}.rp2 i{width:30px}}
 </style>
+<style>
+/* map full screen */
+body.mapmode{overflow:hidden;padding-bottom:0!important}
+body.mapmode main{max-width:none!important;padding:0!important}
+body.mapmode .note,body.mapmode .fab{display:none!important}
+body.mapmode #view.vin{animation:none}
+body.mapmode .mapbox{border-radius:0!important;box-shadow:none!important;border:0!important;height:calc(100dvh - 160px)}
+.mtop{position:absolute;left:0;right:0;top:0;z-index:3;padding:8px 8px 0;pointer-events:none}
+.mchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;padding-bottom:4px}.mchips::-webkit-scrollbar{display:none}
+.mchips .chip{flex:none;min-height:36px;padding:4px 12px;font-size:14px;background:var(--paper);box-shadow:0 2px 8px rgba(0,0,0,.18);border:0}
+.mchips .chip[aria-pressed=true]{background:#c8102e;color:#fff}
+.mchips .chip.pc{padding:4px 9px;font-size:17px}.mchips .chip.pc[aria-pressed=true]{background:#1b1d1c}
+.msep{flex:none;width:1px;background:rgba(0,0,0,.15);margin:4px 2px}
+.mctl{top:54px!important;right:8px!important;gap:6px}.mctl button{width:40px!important;height:40px!important;font-size:18px!important}
+.mloc{left:auto!important;right:8px!important;top:auto!important;bottom:16px;width:52px;height:52px;padding:0!important;border-radius:50%!important;font-size:22px!important;display:grid;place-items:center;z-index:2}
+.mapbox:has(.mcard.on) .mloc{display:none}
+.hdg{top:54px!important;left:8px!important;max-width:calc(100% - 70px)}
+.mcard{left:8px!important;right:8px!important;bottom:8px!important;z-index:4}
+body.mapmode .labs{display:none!important}
+.pin:focus:not(:focus-visible){outline:none}
+</style>
 <main>
   <div class="now" id="now"></div>
   <div id="view"></div>
@@ -597,8 +618,7 @@ function itemOf(d,i){return all.find(x=>x.id===d+i)}
 function mapHTML(){
   const f=st.mday||(DAYS.find(d=>d.date===today)||{}).id||"ds";
   const chip=(id,l)=>`<button class="chip" data-mday="${id}" aria-pressed="${f===id}">${l}</button>`;
-  return `<div class="mapw"><div class="chips">${chip("all","Tot")}${DAYS.map(d=>chip(d.id,d.tab)).join("")}</div><div class="chips pchips">${Object.keys(POI).map(k=>`<button class="chip" data-poitog="${k}" aria-pressed="${!!(st.poi||{})[k]}">${POI[k][0]} ${POI[k][1]}</button>`).join("")}</div>
-  <div class="mapbox" id="mapbox"><svg id="msvg" viewBox="0 0 ${MD.w} ${MD.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa del centre de Budapest amb les parades del viatge">
+  return `<div class="mapw"><div class="mapbox" id="mapbox"><div class="mtop"><div class="mchips">${chip("all","Tot")}${DAYS.map(d=>chip(d.id,d.tab.split(" ")[0])).join("")}<span class="msep"></span>${Object.keys(POI).map(k=>`<button class="chip pc" data-poitog="${k}" aria-pressed="${!!(st.poi||{})[k]}" aria-label="${POI[k][1]}" title="${POI[k][1]}">${POI[k][0]}</button>`).join("")}</div></div><svg id="msvg" viewBox="0 0 ${MD.w} ${MD.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa del centre de Budapest amb les parades del viatge">
   <rect width="${MD.w}" height="${MD.h}" fill="var(--mapbg)"/>
   <path d="${MD.park}" fill="var(--park)"/><path d="${MD.water}" fill="var(--water)" fill-rule="evenodd"/>
   <path d="${MD.foot}" fill="none" stroke="var(--road)" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
@@ -613,8 +633,8 @@ function mapHTML(){
   <polyline data-line="M1" points="${MD.m1.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="#f2b700" stroke-width="9" stroke-linecap="round"/>
   <g id="routes"></g><g id="hl"></g><g id="poi"></g><g id="labs" class="labs"></g><g id="sta"></g><g id="pins"></g><g id="me"></g></svg>
   <div class="mctl"><button id="zin" aria-label="Apropa">+</button><button id="zout" aria-label="Allunya">−</button><button id="zfit" aria-label="Mostra tot el dia">⤢</button></div>
-  <button class="mloc" id="zme">📍 Situa'm</button><div class="hdg" id="hdg" hidden aria-live="polite"></div><div class="mcard" id="mcard"></div></div>
-  <p class="leg2"><i style="background:#f2b700"></i>M1 <i style="background:#0072bc"></i>M3 <i style="background:#e2007a"></i>Tramvia 2 <i style="background:#2e7d32"></i>Bus 100E <i style="background:#6a4c93"></i>Funicular <i style="background:var(--red)"></i>Ruta a peu · Toqueu un punt per veure'n els detalls. Dades © col·laboradors d'OpenStreetMap.</p></div>`;
+  <button class="mloc" id="zme" aria-label="Situa'm">📍</button><div class="hdg" id="hdg" hidden aria-live="polite"></div><div class="mcard" id="mcard"></div></div>
+</div>`;
 }
 function svgEl(t,a){const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);return e}
 function mapInit(){
@@ -1066,9 +1086,11 @@ function conv(from){const e=$("ceur"),u=$("chuf"),r=362;if(!e)return;if(from==="
 function scrollCur(){const d=DAYS.find(x=>x.id===dsel);if(!d||d.date!==today)return;const ci=curIdx(d);const s=d.items[Math.max(0,ci)];const el=s&&$("s-"+s.id);if(el){const y=el.getBoundingClientRect().top+window.scrollY-170;window.scrollTo(0,Math.max(0,y))}}
 let lastVK="";
 function vAnim(){const k=cur+(cur==="inici"?dsel:"");const v=$("view");if(k!==lastVK){lastVK=k;v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin")}}
-function render(){setTimeout(vAnim,0);
+function mapSize(){const mb=$("mapbox");if(!mb)return;const top=document.querySelector(".top").getBoundingClientRect().bottom;mb.style.height=Math.max(300,window.innerHeight-top)+"px";if(mapState&&mapState.vb)setVB(mapState.vb)}
+addEventListener("resize",()=>{if(cur==="map")mapSize()});
+function render(){setTimeout(vAnim,0);document.body.classList.toggle("mapmode",cur==="map");
   rbar();if(cur==="inici")nowBox();else $("now").classList.remove("on");
-  if(cur==="map"){if(!GEO){$("view").innerHTML=`<div class="loading"><div class="spin"></div><p>Carregant el mapa…</p></div>`;loadGeo().then(()=>{if(cur==="map")render()}).catch(()=>{$("view").innerHTML=`<div class="loading"><p>No s'ha pogut carregar el mapa. Comproveu la connexió.</p><button class="btn" data-day="map">Torna-ho a provar</button></div>`});return}$("view").innerHTML=mapHTML();mapInit();return}
+  if(cur==="map"){if(!GEO){$("view").innerHTML=`<div class="loading"><div class="spin"></div><p>Carregant el mapa…</p></div>`;loadGeo().then(()=>{if(cur==="map")render()}).catch(()=>{$("view").innerHTML=`<div class="loading"><p>No s'ha pogut carregar el mapa. Comproveu la connexió.</p><button class="btn" data-day="map">Torna-ho a provar</button></div>`});return}$("view").innerHTML=mapHTML();mapSize();mapInit();window.scrollTo(0,0);return}
   if(cur==="rep"){$("view").innerHTML=`<button class="btn back" data-day="${prevCur}">← Tornar</button>`+repHTML();return}
   if(cur==="jocs"){$("view").innerHTML=gamesHTML();return}
   if(cur==="info"){$("view").innerHTML=INFO;
