@@ -134,7 +134,7 @@ div.opt{display:block}
 .game{min-height:150px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
 .game span{font-size:32px}.game b{font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.15}.game small{color:var(--mute);font-size:13px}.game em{font-style:normal;color:var(--green);font-weight:700;font-size:13px;margin-top:auto}
 .gq{background:var(--card);border-radius:16px;padding:16px;margin-top:10px}.gq small{color:var(--mute)}.gq h3{font-size:22px;margin:6px 0 12px}
-.timer{position:relative;height:22px;background:var(--line,#e8e1d6);border-radius:11px;overflow:hidden;margin:6px 0 4px}.timer .tb{position:absolute;inset:0 auto 0 0;background:#2e7d32;border-radius:11px;transition:width .2s linear}.timer .tb.low{background:#c8102e}.timer span{position:absolute;right:10px;top:1px;font-weight:700;font-size:14px}.goldtag{display:inline-block;background:#f2b700;color:#3a2a00;font-weight:700;border-radius:10px;padding:3px 10px;margin:4px 0}.gq.isgold{box-shadow:0 0 0 3px #f2b700!important}.gmap{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:4px 0 10px}.lb .pl{display:flex;justify-content:space-between;align-items:center}.lbn{font-weight:700}.lbs{color:var(--mute);font-size:14px}.champ{font-weight:700;font-size:17px;text-align:center;margin:8px 0 2px}
+.timer{position:relative;height:22px;background:var(--line,#e8e1d6);border-radius:11px;overflow:hidden;margin:6px 0 4px}.timer .tb{position:absolute;inset:0 auto 0 0;background:#2e7d32;border-radius:11px;transition:width .2s linear}.timer .tb.low{background:#c8102e}.timer span{position:absolute;right:10px;top:1px;font-weight:700;font-size:14px}.goldtag{display:inline-block;background:#f2b700;color:#3a2a00;font-weight:700;border-radius:10px;padding:3px 10px;margin:4px 0}.gq.isgold{box-shadow:0 0 0 3px #f2b700!important}.gmap{display:block;width:100%;aspect-ratio:1;border-radius:14px;margin:4px 0 10px}.lb .pl{display:flex;justify-content:space-between;align-items:center}.lbn{font-weight:700}.lbs{color:var(--mute);font-size:14px}.autogo{color:var(--mute);font-size:14px}.champ{font-weight:700;font-size:17px;text-align:center;margin:8px 0 2px}
 .dlist{margin:8px 0 4px;padding-left:22px;text-align:left}.dl{margin:0 0 10px;line-height:1.35}.dl small{display:block;color:var(--mute)}.dphrase{font-size:17px;margin:10px 4px}.turnname.p0{color:#c8102e!important}.turnname.p1{color:var(--blue)!important}
 .gq.done{text-align:center}.gq.done h3{font-size:40px;color:var(--red)}
 .opts{display:grid;gap:8px;margin-top:8px}
@@ -1003,23 +1003,24 @@ function gamesHTML(){
     ${duel?`${champ()}<div class="board"><div class="bh"><b>Marcador de rondes</b><small>${lead}${D.e?` · ${D.e} empats`:""}</small></div>
       ${[0,1].map(k=>`<div class="pl${D.w[k]>D.w[1-k]?" lead":""}"><input data-pname="${k}" value="${esc(D.n[k])}" aria-label="Nom del jugador ${k+1}" maxlength="16"><span class="w">${D.w[k]}</span><button class="mini" data-wadj="${k},-1" aria-label="Treu una ronda">−</button><button class="mini" data-wadj="${k},1" aria-label="Suma una ronda">+</button></div>`).join("")}
       <div class="acts"><button class="btn" data-wreset="1">Reinicia el marcador</button></div></div>
-      <p class="tip">Per torns, 5 preguntes cadascú i totes diferents. ${TSEC} segons per respondre. Les dues últimes són ⭐ d'or i valen doble. No sabreu qui ha encertat fins al final!</p>`:`<p class="tip">${TSEC} segons per pregunta. L'última és ⭐ d'or i val doble. Els resultats, al final.</p>`}
+      <p class="tip">Per torns, 5 preguntes cadascú i totes diferents. ${TSEC} segons per respondre i les preguntes surten soles. Les dues últimes són ⭐ d'or i valen doble. No sabreu qui ha encertat fins al final!</p>`:`<p class="tip">${TSEC} segons per pregunta. L'última és ⭐ d'or i val doble. Els resultats, al final.</p>`}
     <div class="ggrid">
     ${card("quiz","🧠","Què heu vist?",(()=>{const n=seenIds();const k=QUIZ.filter(q=>n.has(q[4])).length;return k?k+" preguntes dels llocs on ja heu estat":"Preguntes d'escalfament: encara no heu visitat res"})())}${card("map","🗺️","On som?","Endevina el lloc pel mapa")}${card("tf","🦅","Veritat o mentida d'en Turi","En Turi exagera… o no?")}${card("hu","🗣","Hongarès exprés","Què vol dir cada paraula?")}</div></div>`}
   const back=`<button class="btn" data-gback="1">← Jocs</button>`;const n=G.qs.length;
   if(G.i>=n){
     const list=G.log.map(r=>`<li class="dl ${r.hit?"hit":"miss"}">${G.duel?`<span class="tag p${r.p}">${esc(D.n[r.p])}</span> `:""}${r.hit?"✅":"❌"}${r.gold?" ⭐":""} <b>${esc(r.t)}</b><small>Resposta: ${esc(r.ok)}${r.hit?(r.gold?" · +2 punts":""):` · va dir: ${esc(r.a)}`}${r.x?"<br>"+esc(r.x):""}</small></li>`).join("");
     const again=`<button class="btn play" data-g="${G.m}">${G.duel?"Una altra ronda":"Tornar a jugar"}</button>`;
-    if(G.duel){const[a,b]=G.sc;const win=a===b?-1:(a>b?0:1);const sl=[0,1].map(k=>streakLine(D.n[k],k)).filter(Boolean).map(x=>`<p class="sub">${esc(x)}</p>`).join("");
+    if(G.duel){const[a,b]=G.sc;const win=a===b?-1:(a>b?0:1);const sl="";
       return `<div class="games">${back}<div class="gq done"><small>Resultat del duel</small><h3>${a} – ${b}</h3><p class="sub">${esc(D.n[0])} ${a} punts · ${esc(D.n[1])} ${b} punts</p><p class="dphrase"><b>${win<0?"":"🏆 "}${esc(G.phrase)}</b></p>${sl}
       <p class="sub">Marcador de rondes: ${esc(D.n[0])} ${D.w[0]} – ${D.w[1]} ${esc(D.n[1])}</p></div>
       <div class="gq"><small>Totes les preguntes</small><ol class="dlist">${list}</ol><div class="acts">${again}</div></div></div>`}
-    const hits=G.log.filter(r=>r.hit).length,sl=streakLine("",0);
+    const hits=G.log.filter(r=>r.hit).length,sl="";
     return `<div class="games">${back}<div class="gq done"><small>Resultat</small><h3>${G.sc[0]} punts</h3><p class="sub">${hits} de ${n} encerts</p><p>${esc(verdict(hits,n))}</p>${sl?`<p class="sub">${esc(sl)}</p>`:""}</div>
     <div class="gq"><small>Les respostes</small><ol class="dlist">${list}</ol><div class="acts">${again}</div></div></div>`}
   const p=G.duel?G.i%2:0;const q=G.qs[G.i];if(G.m==="map"&&!G.crop)G.crop=mapCrop(q[4],q[5]);const I=qInfo(q);
   const hdr=`<small>Pregunta ${G.i+1} de ${n}${G.duel?` · torn ${Math.floor(G.i/2)+1} de ${n/2}`:""}</small>`;
-  if(G.ph==="pass")return `<div class="games">${back}<div class="gq done">${hdr}<p>Li toca a</p><h3 class="turnname p${p}" style="font-size:34px">${esc(D.n[p])}</h3>${gold(G.i)?`<p class="goldtag">⭐ Pregunta d'or: val doble</p>`:""}<p>${G.i?"Passa-li el mòbil sense mirar! 🙈":"Comença el duel! Teniu "+TSEC+" segons per pregunta."}</p><div class="acts"><button class="btn play" data-gph="q">Sóc ${esc(D.n[p])}, endavant</button></div></div></div>`;
+  if(G.ph==="pass"){const idx=G.i;setTimeout(()=>{if(G&&G.ph==="pass"&&G.i===idx&&cur==="jocs"){G.ph="q";G.tEnd=Date.now()+TSEC*1000;render();window.scrollTo(0,0)}},3000)}
+  if(G.ph==="pass")return `<div class="games">${back}<div class="gq done">${hdr}<p>Li toca a</p><h3 class="turnname p${p}" style="font-size:34px">${esc(D.n[p])}</h3>${gold(G.i)?`<p class="goldtag">⭐ Pregunta d'or: val doble</p>`:""}<p>${G.i?"Passa-li el mòbil! 🙈":"Comença el duel! "+TSEC+" segons per pregunta."}</p><p class="autogo">La pregunta surt sola en 3 segons…</p></div></div>`;
   setTimeout(armTimer,0);
   return `<div class="games">${back}<div class="gq${gold(G.i)?" isgold":""}">${hdr}${G.duel?`<p class="turn p${p}">Torn de <b>${esc(D.n[p])}</b></p>`:""}${gold(G.i)?`<p class="goldtag">⭐ Pregunta d'or: val doble</p>`:""}<div class="timer"><div class="tb" id="tbar"></div><span id="tnum">${TSEC}</span></div><h3>${esc(I.title)}</h3>${I.extra}<div class="opts">${I.opts.map((o,k)=>`<button class="opt" data-dans="${k}">${esc(o)}</button>`).join("")}</div></div></div>`}
 function gClick(b){
@@ -1235,7 +1236,7 @@ function lineBadges(){const S=$("sta");if(!S)return;const add=(x,y,l)=>{const c=
 function hlLeg(id){const H=$("hl");if(!H)return;H.innerHTML="";((MD.legs||{})[id]||[]).forEach(p=>{H.appendChild(svgEl("path",{d:p.p,fill:"none",stroke:"#fff","stroke-width":11,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.9}));H.appendChild(svgEl("path",{d:p.p,fill:"none",stroke:"#c8102e","stroke-width":6,"stroke-linecap":"round","stroke-linejoin":"round"}))})}
 const BGO_PLAY="https://play.google.com/store/apps/details?id=hu.webvalto.bkkfutar",BGO_IOS="https://apps.apple.com/app/id916193835";
 const isAndroid=/android/i.test(navigator.userAgent||""),isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent||"");
-const bgoLink=()=>isAndroid?(INCLAUDE?BGO_PLAY:"intent://#Intent;package=hu.webvalto.bkkfutar;S.browser_fallback_url="+encodeURIComponent(BGO_PLAY)+";end"):isIOS?BGO_IOS:"https://bkk.hu/en/tickets-and-passes/budapestgo/";
+const bgoLink=()=>isAndroid?(INCLAUDE?BGO_PLAY+"&launch=true":"intent://#Intent;package=hu.webvalto.bkkfutar;S.browser_fallback_url="+encodeURIComponent(BGO_PLAY+"&launch=true")+";end"):isIOS?BGO_IOS:"https://bkk.hu/en/tickets-and-passes/budapestgo/";
 const bgoTarget=()=>isAndroid&&!INCLAUDE?"":' target="_blank" rel="noopener"';
 const gm=(o,d,m)=>"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(o)+"&destination="+encodeURIComponent(d)+"&travelmode="+m;
 const $=id=>document.getElementById(id);
