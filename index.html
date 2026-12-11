@@ -106,7 +106,7 @@ details.txt p{margin:6px 0 0;white-space:pre-line;font-size:16px}
 .mctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .mctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .mloc{position:absolute;left:10px;top:10px;min-height:44px;padding:8px 16px;border-radius:22px;border:0;background:#1a73e8;color:#fff;font-weight:700;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.hdg{position:absolute;left:10px;top:62px;max-width:calc(100% - 80px);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.2)}.hdg b{color:#1a73e8}
+.hdg{position:absolute;left:10px;top:62px;max-width:calc(100% - 80px);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.2)}.hdg b{color:#1a73e8}.hdg a{color:#1a73e8;font-weight:700;white-space:nowrap}
 .locopts{display:grid;gap:8px;margin-top:8px}.locopts .btn{justify-content:flex-start}
 .lsel{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:22px;padding:0 6px 0 14px;min-height:44px;font-weight:600;font-size:14.5px}.lsel select{flex:1;min-height:40px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px}
 .locopts details summary{min-height:40px;display:flex;align-items:center;font-weight:600;font-size:14.5px;cursor:pointer}
@@ -465,6 +465,7 @@ function mapInit(){
   svg.addEventListener("pointerdown",e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=null});
   svg.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
     const r=svg.getBoundingClientRect(),vb=mapState.vb,s=Math.max(vb[2]/r.width,vb[3]/r.height);
+    mapState.panAt=Date.now();
     if(ptrs.size===1){const dx=e.clientX-prev[0],dy=e.clientY-prev[1];moved+=Math.abs(dx)+Math.abs(dy);setVB([vb[0]-dx*s,vb[1]-dy*s,vb[2],vb[3]])}
     else if(ptrs.size===2){const a=[...ptrs.values()];const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);const c=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];
       if(last){zoomAt(last/d,c[0],c[1])}last=d;moved=99}});
@@ -498,9 +499,9 @@ const DIRS=["nord","nord-est","est","sud-est","sud","sud-oest","oest","nord-oest
 function drawHeading(){comp.raf=0;const c=$("cone"),hb=$("hdg");if(!c||comp.h==null)return;c.style.display="";c.setAttribute("transform","rotate("+comp.h.toFixed(1)+")");
   const g=document.querySelector("#me .mepin");if(!g||!hb)return;const x=+g.dataset.x,y=+g.dataset.y;let best=null;
   LANDS.forEach(([n,la,lo])=>{const[p,q]=pj(la,lo);const d=Math.hypot(p-x,q-y)*2;if(d<40||d>4000)return;let b=Math.atan2(p-x,-(q-y))*180/Math.PI;b=(b+360)%360;let diff=Math.abs(((b-comp.h+540)%360)-180);if(diff<18&&(!best||diff*1.5+d/150<best.sc))best={n,d,sc:diff*1.5+d/150}});
-  hb.hidden=false;hb.innerHTML=`🧭 Mireu cap al <b>${DIRS[Math.round(comp.h/45)%8]}</b>`+(best?`<br>Al davant: <b>${esc(best.n)}</b> · ${best.d<1000?Math.round(best.d/10)*10+"&nbsp;m":(best.d/1000).toFixed(1)+"&nbsp;km"}`:"")}
+  hb.hidden=false;hb.innerHTML=`🧭 Mireu cap al <b>${DIRS[Math.round(((comp.h%360)+360)%360/45)%8]}</b>`+(best?`<br>Al davant: <b>${esc(best.n)}</b> · ${best.d<1000?Math.round(best.d/10)*10+"&nbsp;m":(best.d/1000).toFixed(1)+"&nbsp;km"}`:"");if(!INCLAUDE){const g2=document.querySelector("#me .mepin");if(g2){const lo=19.026+(+g2.dataset.x)/(Math.cos(47.5*Math.PI/180)*55500),la=47.523-(+g2.dataset.y)/55500;hb.innerHTML+=`<br><a href="${ARTURL}${llHash(la,lo)}">📤 A la guia de Claude</a>`}}}
 function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
-  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;comp.h=(h+so+360)%360;if(!comp.raf)comp.raf=requestAnimationFrame(drawHeading)}
+  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;comp.h=(h+so+360)%360;comp.live=true;if(!comp.raf)comp.raf=requestAnimationFrame(drawHeading)}
 function startCompass(){if(comp.on)return;comp.on=true;
   const add=()=>{if("ondeviceorientationabsolute" in window)addEventListener("deviceorientationabsolute",onOri,true);addEventListener("deviceorientation",onOri,true)};
   try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){DeviceOrientationEvent.requestPermission().then(r=>{if(r==="granted")add()}).catch(()=>{})}else add()}catch(e){}
@@ -524,9 +525,11 @@ function fromLL(txt){const m=String(txt).match(/(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d
   const[x,y]=pj(la,lo);placeMe(x,y,true);$("mcard").classList.remove("on");return true}
 function llHash(la,lo){return "#ll-"+Math.round(la*1e5)+"-"+Math.round(lo*1e5)}
 function gotFix(la,lo){if(lo<19.026||lo>19.092||la<47.482||la>47.523){$("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>Sou fora del mapa</b><small>El mapa cobreix el centre de Budapest.</small>`;$("mcard").classList.add("on");return}
-  const[x,y]=pj(la,lo);placeMe(x,y,false);
-  if(!INCLAUDE){$("mcard").innerHTML=`<button class="x" data-mclose="1" aria-label="Tanca">×</button><b>Us he trobat!</b><small>El punt blau us segueix mentre camineu.</small><div class="acts"><a class="btn" href="${ARTURL}${llHash(la,lo)}">📤 Portar la ubicació a la guia de Claude</a></div>`;$("mcard").classList.add("on")}else $("mcard").classList.remove("on");
-  if(watchId==null)try{watchId=navigator.geolocation.watchPosition(q=>{const g=document.querySelector("#me .mepin");if(!g)return;const[x2,y2]=pj(q.coords.latitude,q.coords.longitude);g.dataset.x=x2;g.dataset.y=y2;setVB(mapState.vb);if(comp.h!=null)drawHeading()},()=>{},{enableHighAccuracy:true,maximumAge:5000})}catch(e){}}
+  const[x,y]=pj(la,lo);mkMe(x,y);st.me=null;save();const r=mapState.svg.getBoundingClientRect(),w=700,hh=w*r.height/Math.max(1,r.width);setVB([x-w/2,y-hh/2,w,hh]);$("mcard").classList.remove("on");
+  const hb=$("hdg");if(hb&&comp.h==null){hb.hidden=false;hb.innerHTML=`📍 <b>Sou aquí</b>. Gireu el mòbil per veure cap on mireu.`+(INCLAUDE?"":` <a href="${ARTURL}${llHash(la,lo)}">📤 A la guia de Claude</a>`)}
+  if(watchId==null)try{watchId=navigator.geolocation.watchPosition(q=>{const g=document.querySelector("#me .mepin");if(!g)return;const[x2,y2]=pj(q.coords.latitude,q.coords.longitude);g.dataset.x=x2;g.dataset.y=y2;
+    if(q.coords.heading!=null&&!isNaN(q.coords.heading)&&q.coords.speed>0.5&&!comp.live)comp.h=q.coords.heading;
+    const vb=mapState.vb;if(!mapState.panAt||Date.now()-mapState.panAt>15000)setVB([x2-vb[2]/2,y2-vb[3]/2,vb[2],vb[3]]);else setVB(vb);if(comp.h!=null)drawHeading()},()=>{},{enableHighAccuracy:true,maximumAge:3000})}catch(e){}}
 function locate(){
   if(INCLAUDE)noLoc();else{$("mcard").innerHTML=`<b>Buscant-vos…</b><small>Accepteu el permís d'ubicació si el mòbil el demana.</small>`;$("mcard").classList.add("on")}
   if(!navigator.geolocation){if(!INCLAUDE)noLoc();return}
